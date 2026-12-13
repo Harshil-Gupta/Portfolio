@@ -7,7 +7,34 @@
     <meta id="theme-color" name="theme-color" content="#f5f7fb" />
     <link rel="stylesheet" href="css/style.css" />
     <link rel="icon" href="images/favicon.png" type="image/png" />
-    <title>Aura | Harshil Gupta</title>
+    <link rel="canonical" href="https://harshil-gupta.github.io/Portfolio/aura.html" />
+    <meta property="og:title" content="Aura | How AI agents investigate Kubernetes incidents" />
+    <meta property="og:description" content="Harshil Gupta on parallel investigations, confidence checks, and feedback at Salesforce." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://harshil-gupta.github.io/Portfolio/aura.html" />
+    <meta property="og:image" content="https://harshil-gupta.github.io/Portfolio/images/aura-talk-thumbnail.jpg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="720" />
+    <meta property="og:image:alt" content="KubeCon talk about AIOps at Salesforce" />
+    <meta name="twitter:image" content="https://harshil-gupta.github.io/Portfolio/images/aura-talk-thumbnail.jpg" />
+    <meta name="twitter:image:alt" content="KubeCon talk about AIOps at Salesforce" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": "Aura | How AI agents investigate Kubernetes incidents",
+        "mainEntityOfPage": "https://harshil-gupta.github.io/Portfolio/aura.html",
+        "image": "https://harshil-gupta.github.io/Portfolio/images/aura-talk-thumbnail.jpg",
+        "author": {
+          "@type": "Person",
+          "@id": "https://harshil-gupta.github.io/Portfolio/#harshil-gupta",
+          "name": "Harshil Gupta",
+          "url": "https://harshil-gupta.github.io/Portfolio/"
+        }
+      }
+    </script>
+    <title>Aura | AI for Kubernetes incident investigation | Harshil Gupta</title>
   </head>
   <body>
     <header class="site-header" id="header">
@@ -21,24 +48,59 @@
         <header class="case-header">
           <p class="eyebrow">Salesforce · Reliability engineering</p>
           <h1>Aura</h1>
-          <p class="headline">Helping on-call engineers make sense of an incident.</p>
+          <p class="headline">How we investigate Kubernetes incidents and decide when to withhold an answer.</p>
         </header>
         <section>
-          <h2>The problem</h2>
-          <p>When an alert fires, an engineer may have to check several tools just to establish what changed, which service is affected, and where to investigate first.</p>
+          <h2>What I worked on</h2>
+          <p>When an alert fires, engineers need to connect recent changes, service dependencies, and traces scattered across tools. On Salesforce’s AOX team, I helped turn one troubleshooting agent into a system that tests several explanations in parallel.</p>
+          <p>I built the infrastructure graph and the feedback pipeline. My dashboard replaced a weekly report that took <strong>about 4–6 hours to prepare</strong>.</p>
         </section>
         <section>
-          <h2>What I work on</h2>
-          <p>I build agent workflows in Mastra and connect Slack MCP integrations and service diagnostics so engineers can get relevant context in one investigation.</p>
+          <h2>Which requests need a full investigation?</h2>
+          <p>A request for a recent deployment can go straight to a lookup. A question like “Why did checkout slow down?” needs competing explanations and evidence.</p>
+          <figure class="routing">
+            <figcaption>How Aura routes a request</figcaption>
+            <div class="router">LLM router</div>
+            <div class="routes">
+              <div><strong>Simple lookup</strong>Fetch the requested information directly.</div>
+              <div><strong>Investigation</strong>Plan the investigation and test hypotheses in parallel.</div>
+            </div>
+            <details>
+              <summary>How does Aura handle conflicting evidence?</summary>
+              <p>The investigation waits for workers to return their evidence. A reconciler merges the findings and applies deterministic confidence rules. Each hypothesis has an ID, so reviewers can trace a conclusion back to the tool calls and distributed traces behind it.</p>
+              <p>Weak evidence leaves a hypothesis unresolved. Aura only calls a hypothesis refuted when evidence supports that verdict. A final check withholds answers below the confidence threshold.</p>
+            </details>
+          </figure>
+          <a class="text-link" href="index.html#incident-walkthrough">Explore the fictional checkout incident &rarr;</a>
         </section>
         <section>
-          <h2>Where the engineer comes in</h2>
-          <p>The agent gathers evidence and suggests next steps. The engineer reviews the evidence and decides what action to take.</p>
-          <a class="text-link" href="index.html#incident-walkthrough">Try a fictional incident walkthrough &rarr;</a>
+          <h2>Infrastructure knowledge graph</h2>
+          <p>I built a schema-first Neo4j knowledge graph of Kubernetes cluster topology. Its YAML ontology models approximately 300 node types across seven infrastructure categories and provides a shared source for extraction, relationship building, and loading.</p>
+          <p>Parallel extraction and deterministic IDs make relationship construction independent of extraction order. Node synonyms, including alert names, help connect alerts to the relevant topology. Coverage reports show which modeled node and relationship types resolve in a given cluster.</p>
+        </section>
+        <section id="evaluation">
+          <h2>How we measure performance</h2>
+          <p>I built a feedback loop that samples answers by alert category, giving rare alert types representation alongside high-volume ones. Alert titles are normalized to prevent numeric variations from splitting the sample.</p>
+          <p>I joined agent runs, feedback records, and incident data in a weekly dashboard. The team can compare engagement, resolution time, feedback requests and responses, and ratings by channel and urgency.</p>
+          <p>I also added evaluation and prompt-injection test suites for the skill executor. An A/B testing framework for tool and instruction sets is in progress.</p>
+        </section>
+        <section>
+          <h2>Production safety and operations</h2>
+          <p>Runtime kill switches with per-team overrides are backed by Postgres, ETag concurrency control, and an admin UI. Guardrails warn about write operations, control URL output, and prevent personal data from being stored in generated knowledge-base content.</p>
+          <p>Presubmit checks enforce development rules and skill review. Metrics track verdict and confidence buckets and context-window use, while failure cleanup releases leaked locks and pool slots.</p>
+        </section>
+        <section>
+          <h2>Skills and integrations</h2>
+          <p>Aura runs a library of runbook-style agent skills with automated validation and duplicate detection, published through an internal marketplace with ownership rules. I built integrations for cluster diagnostics, change management, operations tools, and document read/write, with write actions behind feature flags. I also added support for a second cloud provider.</p>
+        </section>
+        <section>
+          <h2>The engineer stays in control</h2>
+          <p>The agent brings evidence and suggested next steps together for review. The engineer decides what action to take.</p>
+          <a class="text-link" href="index.html#contact">Discuss an AI or backend project &rarr;</a>
         </section>
         <section class="case-talk">
           <h2>How the Salesforce team uses AI in operations</h2>
-          <p>My teammates Anubhav Dhoot and Uttam Kumar present their work in <cite>1000 Clusters, 1 Smarter Brain: The Next Evolution of AIOps at Salesforce</cite>.</p>
+          <p>My Salesforce teammates demonstrate how they use AI in operations in <cite>1000 Clusters, 1 Smarter Brain: The Next Evolution of AIOps at Salesforce</cite>.</p>
           <a class="button button-primary" href="https://www.youtube.com/watch?v=k4b3m1pFbUM">Watch the team talk on YouTube</a>
         </section>
       </article>

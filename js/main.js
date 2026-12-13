@@ -52,29 +52,50 @@ if (year) {
   year.textContent = new Date().getFullYear();
 }
 
+const sections = Array.from(navLinks, link => document.querySelector(link.hash));
+let currentSection;
+
 function updateHeaderState() {
   if (!header) return;
   header.classList.toggle("is-scrolled", window.scrollY > 12);
+  const marker = header.offsetHeight + 48;
+  const active = sections.find(section => {
+    const bounds = section.getBoundingClientRect();
+    return bounds.top <= marker && bounds.bottom > marker;
+  });
+  if (active === currentSection) return;
+  currentSection = active;
+  navLinks.forEach(link => {
+    if (active && link.hash === "#" + active.id) {
+      link.setAttribute("aria-current", "location");
+    } else {
+      link.removeAttribute("aria-current");
+    }
+  });
 }
 
 window.addEventListener("scroll", updateHeaderState, { passive: true });
+window.addEventListener("resize", updateHeaderState);
 updateHeaderState();
 
 if (navToggle && navMenu) {
-  navToggle.addEventListener("click", () => {
-    const isOpen = navMenu.classList.toggle("is-open");
-    navToggle.setAttribute("aria-expanded", String(isOpen));
+  function setMenuOpen(open) {
+    navMenu.classList.toggle("is-open", open);
+    navToggle.setAttribute("aria-expanded", String(open));
+    navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+  }
+
+  navToggle.addEventListener("click", () => setMenuOpen(!navMenu.classList.contains("is-open")));
+  header.addEventListener("click", event => {
+    if (event.target.closest("a")) setMenuOpen(false);
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && navMenu.classList.contains("is-open")) {
+      setMenuOpen(false);
+      navToggle.focus();
+    }
   });
 }
-
-navLinks.forEach((link) => {
-  link.addEventListener("click", () => {
-    navLinks.forEach((item) => item.classList.remove("active"));
-    link.classList.add("active");
-    if (navMenu) navMenu.classList.remove("is-open");
-    if (navToggle) navToggle.setAttribute("aria-expanded", "false");
-  });
-});
 
 const auraPreview = document.querySelector(".aura-preview-trigger");
 if (auraPreview) {
