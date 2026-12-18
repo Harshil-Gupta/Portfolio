@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Recover — Freight billing review for forwarders</title>
@@ -106,6 +105,13 @@ select,input{font:inherit;max-width:100%;background:white;border:1px solid #dcdb
 .tour button:hover{color:#c9b8ff}.tour .btn,.tour .btn:hover{color:var(--ink);background:#e2dbff;margin-left:auto;padding:9px 14px;font-size:14px}
 .disclaimer{text-align:center;font-size:13px;margin:24px 0 0}
 dialog{border:0;border-radius:15px;width:min(680px,96%);max-height:94dvh;padding:0;color:var(--ink)}
+#booking{width:min(1024px,96%);height:min(720px,94dvh);overflow:hidden}
+#booking[open]{display:flex;flex-direction:column}
+#booking .flex{border-bottom:1px solid var(--edge);padding:14px 18px}
+#booking b{display:block;margin-bottom:3px;line-height:1.3}
+#booking iframe{border:0;flex:1;min-height:0;background:white}
+html:has(#booking[open]){overflow:hidden}
+@media(max-width:480px){#booking .flex{padding:10px;gap:6px}#booking .link{font-size:13px}#booking b{font-size:14px}}
 dialog::backdrop{background:#18122f99}
 dialog .flex{position:sticky;top:0;padding:14px;background:#fff}dialog img{display:block;width:100%}
 dialog p{padding:13px;overflow-wrap:anywhere;font-size:12px}
@@ -198,13 +204,12 @@ footer{flex-wrap:wrap;gap:20px}footer small{order:3;width:100%}.tour{padding:12p
 <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/></symbol>
 <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 9h20M6 15h4"/></symbol>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6"/></symbol>
-<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></symbol>
 </svg>
 <div class="sky">
 <nav class="wrap">
 <a class="brand" href="#top"><svg aria-hidden="true"><use href="#logo"/></svg>Recover</a>
 <div id="links"><a href="#cases">Product</a><a href="#process">How it works</a><a href="#guidebook">Use cases</a><a href="#faq">FAQ</a></div>
-<a class="btn ink" href="#meeting">Book a walkthrough <svg aria-hidden="true" class="ico"><use href="#i-out"/></svg></a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" class="ico"><use href="#i-menu"/></svg></button>
+<a class="btn ink" data-book href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1n--x-J5buAi7icVNv_FqIC7ggHr2aNhOkzvJVYBUm_AiBcu50We7if_nqVFovgpSL_7IAA7In?gv=true" target="_blank" rel="noopener noreferrer">Book a walkthrough <svg aria-hidden="true" class="ico"><use href="#i-out"/></svg></a><button id="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><svg aria-hidden="true" class="ico"><use href="#i-menu"/></svg></button>
 </nav>
 <header class="hero wrap">
 <a class="tag" href="#cases"><svg aria-hidden="true" class="ico"><use href="#i-ship"/></svg> Freight billing for forwarders <span>›</span></a>
@@ -341,10 +346,16 @@ footer{flex-wrap:wrap;gap:20px}footer small{order:3;width:100%}.tour{padding:12p
 <details><summary>Does Recover issue invoices or collect payments?</summary><p>No. The walkthrough ends with a review recommendation. A matched invoice shows billing coverage only. Payment requires separate evidence.</p></details>
 <details><summary>What happens in a walkthrough?</summary><p>We’ll review one fictional case together, then compare it with how your team handles a late supplier bill. Bring a description of your process. Leave customer names and records out.</p></details>
 </section>
-<section class="wrap" id="meeting"><span class="eyebrow">20-minute walkthrough</span><h2>How would your team catch this?</h2>
-<p>Reply to the introduction that brought you here to arrange a 20-minute walkthrough. We’ll compare one late charge with your existing process.</p>
-<button aria-live="polite" id="copy" class="btn white"><svg aria-hidden="true" class="ico"><use href="#i-copy"/></svg> Copy reply</button>
-<p hidden id="reply">I’d like a 20-minute walkthrough of Recover. We can discuss a recent late charge and compare it with our current review process. What times work for you?</p></section>
+<section class="wrap" id="meeting"><span class="eyebrow">15-minute walkthrough</span><h2>How would your team catch this?</h2>
+<p>Join Harshil Gupta for a live review of one late freight charge. Compare the checks with your team’s process. No customer files needed.</p>
+<a id="book" data-book class="btn white" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1n--x-J5buAi7icVNv_FqIC7ggHr2aNhOkzvJVYBUm_AiBcu50We7if_nqVFovgpSL_7IAA7In?gv=true" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" class="ico"><use href="#i-date"/></svg> Book a walkthrough</a>
+</section>
+<dialog id="booking" aria-labelledby="bookingTitle">
+<div class="flex"><div><b id="bookingTitle">Book a 15-minute walkthrough</b>
+<a class="link" href="https://calendar.google.com/calendar/appointments/schedules/AcZssZ1n--x-J5buAi7icVNv_FqIC7ggHr2aNhOkzvJVYBUm_AiBcu50We7if_nqVFovgpSL_7IAA7In?gv=true" target="_blank" rel="noopener noreferrer">Open in Google Calendar <svg aria-hidden="true" class="ico"><use href="#i-out"/></svg></a></div>
+<button class="btn ink" id="closeBooking" autofocus>Close</button></div>
+<iframe title="Google Calendar appointments with Harshil Gupta" width="100%" height="600" referrerpolicy="no-referrer"></iframe>
+</dialog>
 <footer class="wrap flex"><a href="#top" class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Recover</a><small>Freight billing review · Fictional demo</small><a href="#top">Back to top ↑</a></footer>
 <dialog id="sheet"><div class="flex"><b id="title"></b><button class="btn ink" id="close">Close</button></div><img id="page" alt=""><p><small>Source fingerprint · SHA-256</small><br><code id="digest"></code></p></dialog>
 <script>
@@ -523,14 +534,28 @@ function render(i,route=true){
  if(route)try{history.replaceState(null,'','#'+id)}catch{}
 }
 function step(){
- if(current===5){guided=false;$('guide').hidden=true;$('meeting').scrollIntoView();$('copy').focus({preventScroll:true});return}
+ if(current===5){guided=false;$('guide').hidden=true;$('meeting').scrollIntoView();$('book').focus({preventScroll:true});return}
  render(current+1);$('cases').scrollIntoView()
 }
 $('play').onclick=()=>{guided=true;render(0);$('cases').scrollIntoView();$('cases').focus({preventScroll:true})}
 $('trigger').onclick=$('next').onclick=step
 $('back').onclick=()=>render(Math.max(0,current-1))
 $('end').onclick=()=>{guided=false;$('guide').hidden=true}
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('reply').textContent);$('copy').textContent='Reply copied'}catch{$('reply').hidden=false;$('copy').textContent='Select the reply below'}}
+// Only connect to Google when a visitor requests the scheduling page.
+const booking=$('booking'),calendarFrame=booking.querySelector('iframe')
+if(typeof booking.showModal==='function'){
+ document.querySelectorAll('[data-book]').forEach(link=>{
+   link.setAttribute('aria-haspopup','dialog')
+   link.onclick=e=>{
+     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+     booking.showModal()
+     e.preventDefault()
+     calendarFrame.src=link.href
+   }
+ })
+ $('closeBooking').onclick=()=>booking.close()
+ booking.onclose=()=>calendarFrame.removeAttribute('src')
+}
 window.addEventListener('hashchange',()=>{
  const i=cases.findIndex(c=>location.hash==='#'+c.id)
  if(i>=0){guided=false;render(i,false);$('cases').scrollIntoView()}
