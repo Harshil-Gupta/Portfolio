@@ -1,6 +1,6 @@
 # Harshil Gupta
 
-Static portfolio for [GitHub Pages](https://harshil-gupta.github.io/Portfolio/). The redesign is prepared on `portfolio-v2`. Release requires Harshil’s approval.
+The [portfolio](https://harshilgupta.si/) is served by GitHub Pages from the root of `main`. The original [project URL](https://harshil-gupta.github.io/Portfolio/) redirects to the custom domain.
 
 ## Preview
 
@@ -39,7 +39,7 @@ git diff --check
 
 Local Chrome review covered 320–2560 CSS pixels, reduced motion, touch emulation, keyboard activation, native form validation, script-disabled rendering, all graph nodes, navigation and disclosures. A 120-frame desktop scroll sample showed about 0.005 layout shift and no frame gap over 34 ms. This is a local sample. The remote Antara screenshots require network access and have a fallback. No message was sent.
 
-Before release run Lighthouse against the HTTP preview in Chrome DevTools on mobile and desktop. Record actual performance, accessibility and SEO scores. Check the résumé download and viewer signed out, Antara screens and demo, Play Store, YouTube, Scholar, LinkedIn, X, Udacity, Roblox and Formspree delivery with permission. Network restrictions prevented full live checks. Hisaab AI and Prove It link to their public repositories. The public [research repository](https://github.com/Harshil-Gupta/frontier-ai-research) is linked from the homepage and research pages. The research articles are proposed methods with invented arithmetic examples and no empirical claims.
+For future releases, run Lighthouse on mobile and desktop. Check external links signed out and test Formspree delivery only with permission. The Antara Play Store listing returned 404 during the V2 release checks, so the portfolio links to its web games. Hisaab AI and Prove It link to their public repositories. The public [research repository](https://github.com/Harshil-Gupta/frontier-ai-research) is linked from the homepage and research pages. The research articles are proposed methods with invented arithmetic examples and no empirical claims.
 
 ## GitHub Pages and harshilgupta.si
 
@@ -67,4 +67,4 @@ curl.exe -IL https://www.harshilgupta.si/
 curl.exe -IL https://harshilgupta.si/research-transfer.html
 ```
 
-For rollback, restore the previous web DNS records before disconnecting the domain from Pages. Remove the custom domain setting and its CNAME, restore the prior published revision and confirm the original project URLs work again.
+For a site rollback, revert the release merge on `main` and verify the previous site at the custom domain. Keep the Pages settings, CNAME and DNS intact. The pre-V2 production revision is `b0d99ac`.
