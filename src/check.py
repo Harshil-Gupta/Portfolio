@@ -65,7 +65,10 @@ for file, target in legacy.items():
 urls = [n.text for n in ElementTree.parse('sitemap.xml').findall('.//{*}loc')]
 demo = pages['index.html'].url+'prove-it-solana/'
 assert demo in urls and Path('prove-it-solana/index.html').is_file()
-assert sorted(urls) == sorted([page.url for page in pages.values()]+[demo])
+habla = pages['index.html'].url+'habla/'
+guest = Path('habla/index.html').read_text(encoding='utf8')
+assert f'<link rel="canonical" href="{habla}">' in guest and 'noindex' not in guest.lower()
+assert sorted(urls) == sorted([page.url for page in pages.values()]+[demo, habla])
 count = 0
 external = set()
 for file, page in pages.items():

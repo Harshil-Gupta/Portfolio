@@ -162,5 +162,6 @@ page('index.html','Harshil Gupta | AI Engineer & Independent Researcher','AI age
 for i,t in enumerate(c.topics,1):
     topic(i,t)
 urls.append(base+'prove-it-solana/')
+urls.append(base+'habla/')
 save('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
      ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls)+'</urlset>')
