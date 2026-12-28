@@ -3,16 +3,21 @@ scholar = 'https://scholar.google.com/citations?user=YOvE9DkAAAAJ&hl=en'
 resume = 'https://drive.google.com/file/d/126G6AYmrLniSrF8OSPeGXxochpVsKKIR/view?usp=sharing'
 antara = 'https://antara.harshilgupta.workers.dev/'
 profiles = [('LinkedIn','https://www.linkedin.com/in/harshilgupta28/'),('GitHub',github),('Google Scholar',scholar),('X','https://x.com/HarshilG28'),('Résumé',resume)]
-# Set to a public URL once the research repository is available to readers.
 research_repo = github+'/frontier-ai-research'
-research_repo_public = False
+research_sources = {
+    'rewards': ('Designing evidence for a reward', 'research/verifiable-rewards.md'),
+    'environments': ('Comparing training environments', 'research/curriculum-evidence.md'),
+    'transfer': ('Synthetic transfer experiment and code', 'experiments/transfer-results.md'),
+    'benchmarks': ('Screening agent benchmarks for failures', 'research/benchmarks.md'),
+    'repair': ('Evidence review on diagnosis and repair', 'research/repair-evidence.md'),
+}
 projects = [
  ('AURA','Production · Salesforce','When checkout slows down, how can an engineer tell which change caused it?',
  'I helped split one troubleshooting agent into parallel investigations. A reconciler traces claims to tool calls and withholds low-confidence answers. I built a Neo4j graph covering roughly 300 infrastructure node types and automated weekly feedback reporting, saving 4–6 hours per week.',
  'TypeScript · Mastra · MCP · Neo4j','aura','aura',[('Team talk','https://www.youtube.com/watch?v=k4b3m1pFbUM')]),
- ('Frontier AI Research','Independent · Ongoing','Does a better score in one environment translate into better decisions elsewhere?',
- 'I study reinforcement learning environments, reward checks and transfer between tasks. My research plans pair reproducible baselines with explicit tests for regressions. Negative results belong in the record, too. Public experiments are coming soon.',
- 'Simulation · Verifiable rewards · Evaluation','transfer','research',[]),
+ ('Frontier AI Research','Independent · Paused','Does a better score in one environment translate into better decisions elsewhere?',
+ 'I study reinforcement learning environments, reward checks and transfer between tasks. The public repository includes evidence reviews, reproducible synthetic experiments and negative results.',
+ 'Simulation · Verifiable rewards · Evaluation','transfer','research',[('GitHub',research_repo)]),
  ('Hisaab AI','Prototype','How can a spoken instruction become a business transaction the owner can check?',
  'I built a voice-first agent that turns speech into a structured action plan. The owner approves the action before execution. A deterministic check reconciles the resulting records with the plan. The documented evaluation suite uses mocks, so it cannot establish live transaction reliability.',
  'Next.js · PostgreSQL · Sarvam','voice','hisaab-ai',[('GitHub',github+'/Hisaab-AI')]),
@@ -47,7 +52,7 @@ topics = [
 ]
 jobs = [
  ('Dec 2025 — Present','Salesforce','AI Engineer / Senior Software Engineer · Bangalore','I build multi-agent incident investigation systems, evaluate the evidence behind answers and test safeguards for write operations and prompt injection. I replaced a weekly manual report with a dashboard using stratified feedback samples.'),
- ('Ongoing','Independent research','AI researcher','I explore agent learning in simulated environments, with a focus on verifiable feedback and negative transfer.'),
+ ('Dec 2026 · Paused','Independent research','AI researcher','I explore agent learning in simulated environments, with a focus on verifiable feedback and negative transfer.'),
  ('2023 — 2025','NatWest Group','Senior Software Engineer / Software Engineer','I migrated Oracle data to S3 with Airflow and tuned EMR, cutting storage costs by up to 25% and compute costs by nearly 40%. I built Kafka-to-Parquet pipelines and onboarded 5+ data products with quality checks.'),
  ('Jun — Aug 2022','Royal Bank of Scotland','Machine Learning and Operations Intern · Gurugram','I helped build an MLOps framework for a customer conversation intelligence model, wrote monitoring scripts and gathered labels for validation.')]
 skills = [

@@ -88,9 +88,7 @@ def visual(key):
     return f'<svg viewBox="0 0 520 320" aria-hidden="true"><g>{art}</g></svg><figcaption>{label}</figcaption>'
 
 def research_link():
-    if c.research_repo_public:
-        return links([('Research on GitHub',c.research_repo)])
-    return '<span>Public repository coming soon</span>'
+    return links([('Research on GitHub',c.research_repo)])
 
 def topic_index(prefix):
     return ''.join(f'<details><summary><small>{n:02}</small>{title}</summary>'
@@ -106,7 +104,7 @@ def project(n, item):
     else:
         if route=='research':
             detail = ('<h2>Research questions</h2>'+topic_index('')+
-                      '<div class="links">'+research_link()+links([('Google Scholar',c.scholar)])+'</div>')
+                      '<div class="links">'+links([('Experiment register',c.research_repo+'/blob/main/experiments/README.md'),('Google Scholar',c.scholar)])+'</div>')
         else:
             detail = source(route)
         page(path+'index.html',title+' | Harshil Gupta',question,f"""
@@ -124,12 +122,14 @@ def project(n, item):
 
 def topic(n, item):
     slug,title,question,method,example,limits=item
+    label, path = c.research_sources[slug]
     page('research/'+slug+'/index.html',title+' | Harshil Gupta',question,f"""
     <article><a href="../">← Research laboratory</a>
-    <p class="kicker">Research plan {n:02} / Ongoing</p><h1>{title}</h1>
+    <p class="kicker">Research plan {n:02} / Proposed</p><h1>{title}</h1>
     <p class="headline">{question}</p><h2>Proposed method and baseline</h2><p>{method}</p>
     <h2>Worked example</h2><small>Illustrative numbers only</small><p>{example}</p>
-    <h2>Results and evidence</h2><p>The calculation uses synthetic counts. Results and reproducible artifacts are coming soon.</p>
+    <h2>Related public research</h2><p>The calculation above uses synthetic counts. The linked work explores the same question separately.</p>
+    {links([(label,c.research_repo+'/blob/main/'+path)])}
     <h2>Limitations and open questions</h2><p>{limits}</p>
     <div class="links">{links([('Google Scholar',c.scholar),('All topics','../')])}{research_link()}</div></article>""",
     legacy='research-'+slug+'.html')
