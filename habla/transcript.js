@@ -1,4 +1,5 @@
 import {greetingOnly} from './course.js'
+import {phoneDevice} from './mic.js'
 // A single worker stays warm between short turns. Clips and text are never cached.
 let decoder=null,releaseTimer,activeJob
 function releaseDecoder(){
@@ -52,11 +53,21 @@ export function offerTranscript(panel,blob,field,draft){
      const audio=await context.decodeAudioData(await blob.arrayBuffer())
      if(!current()){job.cancel();return}
      const input=audio.getChannelData(0).subarray(0,16000*11)
-     let voiced=0
-     for(const sample of input)if(Math.abs(sample)>.005)voiced++
+     let voiced=0,peak=0
+     for(const sample of input){
+       const level=Math.abs(sample)
+       if(level>.005)voiced++
+       peak=Math.max(peak,level)
+     }
      if(input.length<4000||voiced<160){
        end('No clear speech detected. Try recording again closer to the microphone.')
        return
+     }
+     // Check silence at the original level. Quiet mics can otherwise lose entire
+     // words below the edge threshold. Only boost the decoded copy, never replay.
+     if(peak<.1){
+       const gain=Math.min(20,.5/peak)
+       for(let i=0;i<input.length;i++)input[i]*=gain
      }
      status.textContent=decoder?'Transcribing Spanish…':'Loading Spanish transcription. The first download may take a minute…'
      decoder??=new Worker('./transcribe-worker.js',{type:'module'})
@@ -108,6 +119,23 @@ export function offerTranscript(panel,blob,field,draft){
          if(field.id==='reply'&&greetingOnly(inserted)){
            status.textContent='Answer filled. Only a greeting came through. If you said more, replay the clip, edit the text or record again before checking.'
            field.addEventListener('input',()=>{status.textContent='Review your edited answer before checking.'},{once:true})
+         }
+         if(phoneDevice){
+           const edit=document.createElement('button')
+           edit.type='button'
+           edit.className='choiceMode editWords'
+           edit.textContent='Correct words'
+           edit.onclick=()=>{
+             if(field.value!==inserted)return
+             status.textContent='Type or use your Spanish keyboard microphone. Your keyboard may process speech online.'
+             field.focus()
+             field.setSelectionRange(0,inserted.length)
+           }
+           box.append(edit)
+           field.addEventListener('input',()=>{
+             edit.remove()
+             if(box.isConnected)status.textContent='Review your edited answer before checking.'
+           },{once:true})
          }
          field.scrollIntoView({block:'nearest'})
        }
