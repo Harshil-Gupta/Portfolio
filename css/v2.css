@@ -1025,3 +1025,191 @@ footer {
 #dashboard [data-offline]:hover {
   text-decoration: underline;
 }
+#files {
+  margin-top: 44px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+#files h3 {
+  font-size: clamp(28px, 4vw, 38px);
+  margin: 10px 0;
+}
+#files input {
+  font-size: 16px;
+  margin: 16px 0 0;
+  border-radius: 5px;
+}
+#files input[hidden],
+#files [hidden] {
+  display: none;
+}
+.file-list {
+  max-height: 315px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-top: 10px;
+}
+.file-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font: 14px/1.6 var(--mono);
+  color: var(--paper);
+  padding: 13px 9px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.file-list a:after {
+  content: "→";
+  color: var(--ink);
+}
+.file-list a:hover,
+.file-list a:focus-visible {
+  color: var(--ink);
+  background: #122224;
+  outline-offset: -3px;
+}
+html:has(#reader[open]) {
+  overflow: hidden;
+}
+#reader {
+  width: min(980px, 95vw);
+  max-width: 100%;
+  height: 90dvh;
+  max-height: 94dvh;
+  border: 1px solid #425659;
+  border-radius: 10px;
+  padding: 0;
+  background: #101416;
+  color: var(--paper);
+  overflow: hidden;
+}
+#reader[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+#reader::backdrop {
+  background: #000c;
+}
+#reader header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+  padding: 18px clamp(16px, 4vw, 48px);
+  border-bottom: 1px solid var(--line);
+}
+#reader strong {
+  font: 14px var(--mono);
+  overflow-wrap: anywhere;
+}
+#reader button {
+  padding: 10px 16px;
+  justify-self: end;
+}
+#reader select {
+  font:
+    16px Instrument,
+    sans-serif;
+  max-width: 100%;
+  width: 100%;
+  padding: 8px;
+  color: inherit;
+  background: var(--bg);
+  border: 1px solid #58676b;
+  border-radius: 5px;
+}
+#reader .source {
+  font-size: 15px;
+  grid-column: 2;
+}
+.document {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: clamp(18px, 4vw, 48px);
+  overflow-wrap: anywhere;
+  line-height: 1.65;
+  scroll-padding: 22px;
+}
+.document:focus-visible {
+  outline-offset: -3px;
+}
+#reader .document :is(h1, h2, h3) {
+  font-size: clamp(22px, 3vw, 32px);
+  line-height: 1.18;
+  animation: none;
+  margin: 1.4em 0 0.6em;
+  letter-spacing: -0.025em;
+}
+#reader .document h1 {
+  font-size: clamp(30px, 4vw, 46px);
+}
+#reader .document > :first-child {
+  margin-top: 0;
+}
+.document p {
+  color: #ccd2d2;
+  margin: 1em 0;
+}
+.document a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.document table,
+.document pre {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  background: var(--bg);
+  font-size: 15px;
+  border-collapse: collapse;
+}
+.document th,
+.document td {
+  padding: 10px;
+  min-width: 115px;
+  vertical-align: top;
+  border: 1px solid #374144;
+  text-align: left;
+}
+.document th {
+  color: var(--ink);
+}
+.document code {
+  font: 0.88em/1.6 var(--mono);
+  color: #9ee8ee;
+}
+.document pre {
+  padding: 16px;
+}
+.document blockquote {
+  margin: 16px 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--ink);
+}
+@media (max-width: 600px) {
+  #reader {
+    width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  #reader header {
+    gap: 10px;
+    padding: 14px;
+  }
+  #reader strong,
+  .file-list a {
+    font-size: 13px;
+  }
+  #reader button {
+    padding: 9px;
+  }
+  #reader .source {
+    font-size: 13px;
+  }
+  .document {
+    font-size: 16px;
+  }
+}

@@ -45,6 +45,13 @@ assert len(pages) == len(routes)
 for route in routes:
     assert pages[route+'index.html'].url == pages['index.html'].url+route
 journal = json.loads(Path('src/journal.json').read_text('utf8'))
+files = journal['files']
+assert files and len(files) == len(set(files))
+assert all(entry['source'] in files for entry in journal['days'])
+assert all('dashboard/'+entry['day']+'.md' in files for entry in journal['days'])
+assert 'dashboard/report.md' in files
+rendered = Path('research/index.html').read_text('utf8')
+assert sorted(re.findall('data-file="([^"]+)"', rendered)) == sorted(files)
 days = [entry['day'] for entry in journal['days']]
 assert days and days == sorted(set(days), reverse=True)
 for day in days:

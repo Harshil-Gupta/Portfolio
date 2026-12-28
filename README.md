@@ -31,7 +31,7 @@ Run the preview steps and the following with Node and TypeScript available.
 
 ```sh
 node --check js/v2.js
-tsc --allowJs --checkJs --noEmit --strict --target es2020 js/v2.js
+tsc --allowJs --checkJs --noEmit --strict --target es2020 js/v2.js js/reader.js
 git diff --check
 ```
 
@@ -71,6 +71,6 @@ For a site rollback, revert the release merge on `main` and verify the previous 
 
 ## Refresh the research dashboard
 
-The local journal is a reviewed snapshot of daily summaries from the [source dashboard](https://github.com/Harshil-Gupta/frontier-ai-research/blob/main/dashboard/index.html). The offline download fetches that revision from GitHub on demand. The local build never executes the upstream HTML. Search covers daily summaries. Detailed records and the full library stay upstream.
+The local journal is a reviewed snapshot of daily summaries and public Markdown filenames from the [source dashboard](https://github.com/Harshil-Gupta/frontier-ai-research/blob/main/dashboard/index.html). The offline download fetches that revision from GitHub on demand. The local build never executes the upstream HTML. The Markdown library filters filenames and fetches individual documents from the pinned public GitHub revision when opened. Deep links use `/research/#read/README.md`. The locally hosted markdown-it 14.4.1 browser build renders text and tables with HTML and images disabled. Direct GitHub links work without JavaScript. Document bodies stay upstream.
 
 To update, download the source HTML at a specific commit outside the published files, then run `python -B src/journal.py PATH_TO_HTML FULL_COMMIT_SHA`. Review `src/journal.json` for accuracy and publication scope, rebuild with `python -B src/build.py` and run `python -B src/check.py`. Commit the updated snapshot and generated page together.
