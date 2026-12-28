@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Check crypto price claims against observed Solana trades. Watch the Prove It demo or inspect a published receipt.">
+  <link rel="canonical" href="https://harshilgupta.si/prove-it-solana/">
+  <link rel="icon" href="../images/favicon.png">
+  <title>Prove It Demo | Harshil Gupta</title>
+  <style>
+    body { margin: 0; background: #0a1015; }
+    iframe { display: block; width: 100%; height: 100vh; height: 100dvh; border: 0; }
+  </style>
+</head>
+<body>
+  <script>
+    // The audit API accepts browser requests from the original Pages origin.
+    const app = document.createElement("iframe");
+    app.title = "Prove It Solana demo";
+    app.allowFullscreen = true;
+    app.referrerPolicy = "no-referrer";
+    const url = new URL("https://harshil-gupta.github.io/prove-it-solana/app.html");
+    const id = new URLSearchParams(location.search).get("callAudit");
+    if (id && /^[0-9a-f-]{36}$/i.test(id)) url.searchParams.set("callAudit", id);
+    function showDemo() {
+      url.hash = location.hash;
+      app.src = url.href;
+    }
+    showDemo();
+    window.addEventListener("hashchange", showDemo);
+    document.body.append(app);
+  </script>
+  <noscript>
+    <iframe title="Prove It Solana demo" src="https://harshil-gupta.github.io/prove-it-solana/app.html" allowfullscreen></iframe>
+  </noscript>
+</body>
+</html>

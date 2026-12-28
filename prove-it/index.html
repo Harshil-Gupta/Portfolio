@@ -18,7 +18,7 @@
         <article><a href="../#projects">← Selected work</a>
         <p class="kicker">04 / Prototype</p><h1>Prove It</h1>
         <p class="headline">Did a Solana token actually reach the price someone claimed on X?</p><p>I built a fact-checking agent that compares a price claim with observed swaps and finalized Solana transactions. Each verdict links to the trades behind it and explains where the search stopped.</p>
-        <p class="stack">TypeScript · Solana · CoinGecko</p><div class="links"><a href="https://harshil-gupta.github.io/prove-it-solana/">Live demo ↗</a><a href="https://github.com/Harshil-Gupta/prove-it-solana">GitHub ↗</a></div>
+        <p class="stack">TypeScript · Solana · CoinGecko</p><div class="links"><a href="https://harshilgupta.si/prove-it-solana/">Live demo ↗</a><a href="https://github.com/Harshil-Gupta/prove-it-solana">GitHub ↗</a></div>
         <h2>From a post to a testable claim</h2>
 <p>A price prediction on X can leave the token, entry time and exit price ambiguous. I designed the agent to ask the reader to confirm the test first. The exact Solana mint identifies the asset, even when two tokens share a ticker.</p>
 <figure class="evidence"><a href="../images/prove-it.png"><img src="../images/prove-it.png" width="1240" height="472" alt="GME price and exit evidence from Prove It"></a><figcaption>Recorded example · Open full size</figcaption></figure>
@@ -26,7 +26,7 @@
 <p>The TypeScript agent searches CoinGecko’s Solana pool and trade data within a bounded time window. It checks decisive swaps against finalized transactions and includes Solana Explorer links in the receipt. When two trades share a slot, block order can resolve which happened first.</p>
 <h2>What a receipt can establish</h2>
 <p>Observed trades show what changed hands at particular times. They cannot prove that the author of a post bought or sold at those prices. Gaps in market coverage also limit what the agent can conclude about the entire window.</p>
-<a href="https://harshil-gupta.github.io/prove-it-solana/?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit">Inspect a recorded investigation ↗</a>
+<a href="https://harshilgupta.si/prove-it-solana/?callAudit=9ee10fd8-bced-4f34-9d64-66ba74e9550f#call-audit">Inspect a recorded investigation ↗</a>
 </article></main>
 <footer class="wrap">© Harshil Gupta <a href="#top">Back to top ↑</a></footer>
 </body></html>

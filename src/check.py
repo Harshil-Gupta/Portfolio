@@ -63,7 +63,9 @@ for file, target in legacy.items():
     text = Path(file).read_text('utf8')
     assert f'href="{target}"' in text and f'url={target}' in text and 'location.hash' in text
 urls = [n.text for n in ElementTree.parse('sitemap.xml').findall('.//{*}loc')]
-assert sorted(urls) == sorted(page.url for page in pages.values())
+demo = pages['index.html'].url+'prove-it-solana/'
+assert demo in urls and Path('prove-it-solana/index.html').is_file()
+assert sorted(urls) == sorted([page.url for page in pages.values()]+[demo])
 count = 0
 external = set()
 for file, page in pages.items():

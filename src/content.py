@@ -23,7 +23,7 @@ projects = [
  'Next.js · PostgreSQL · Sarvam','voice','hisaab-ai',[('GitHub',github+'/Hisaab-AI')]),
  ('Prove It','Prototype','Did a Solana token actually reach the price someone claimed on X?',
  'I built a fact-checking agent that compares a price claim with observed swaps and finalized Solana transactions. Each verdict links to the trades behind it and explains where the search stopped.',
- 'TypeScript · Solana · CoinGecko','proof','prove-it',[('Live demo','https://harshil-gupta.github.io/prove-it-solana/'),('GitHub',github+'/prove-it-solana')]),
+ 'TypeScript · Solana · CoinGecko','proof','prove-it',[('Live demo','https://harshilgupta.si/prove-it-solana/'),('GitHub',github+'/prove-it-solana')]),
  ('Antara','Personal project','Can you name a song from its opening seconds?',
  'I designed a mobile guessing game around one guess and three progressively longer audio clues. The Android app streams previews and keeps progress on the device. On the web, a daily puzzle gives everyone the same challenge.',
  'Android · Web · Audio playback','music','antara',[('Daily puzzle',antara+'daily-puzzle.html'),('Website',antara),('Play with friends',antara+'party')])
