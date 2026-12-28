@@ -41,12 +41,12 @@ Local Chrome review covered 320–2560 CSS pixels, reduced motion, touch emulati
 
 Before release run Lighthouse against the HTTP preview in Chrome DevTools on mobile and desktop. Record actual performance, accessibility and SEO scores. Check the résumé download and viewer signed out, Antara screens and demo, Play Store, YouTube, Scholar, LinkedIn, X, Udacity, Roblox and Formspree delivery with permission. Network restrictions prevented full live checks. Confirm prototype details and any public links for Hisaab AI and Prove It. The research articles are proposed methods with invented arithmetic examples and no empirical claims.
 
-## GitHub Pages and harshil.si
+## GitHub Pages and harshilgupta.si
 
 Follow [GitHub’s domain guide](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site) and [verify ownership](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/verifying-your-custom-domain-for-github-pages) with the account-specific TXT record. Record the current DNS, Pages source and live commit before changes. The existing blank workflow only prints messages. Confirm the actual publishing source in Settings → Pages.
 
 1. **After release approval**, merge the reviewed branch into the publishing branch. For branch publishing use `main` and `/ (root)`. Generated pages are committed. Check the project URL and `aura.html#evaluation` first.
-2. In this repository’s Pages settings save `harshil.si` as the custom domain before pointing DNS. Branch publishing creates a root `CNAME` file. Pull that commit before rebuilding. For a custom Actions deployment configure the domain in Pages settings and use the domain build flag explicitly.
+2. In this repository’s Pages settings save `harshilgupta.si` as the custom domain before pointing DNS. Branch publishing creates a root `CNAME` file. Pull that commit before rebuilding. For a custom Actions deployment configure the domain in Pages settings and use the domain build flag explicitly.
 3. At the DNS provider, point the apex to the four GitHub Pages A records below. Set `www` as a CNAME to `harshil-gupta.github.io` without the repository path. Check for conflicting web records, including old AAAA records. Preserve unrelated email and verification entries. Avoid wildcard records.
 
 ```text
@@ -57,14 +57,14 @@ Follow [GitHub’s domain guide](https://docs.github.com/en/pages/configuring-a-
 www CNAME   harshil-gupta.github.io.
 ```
 
-4. Run `python -B src/build.py --domain`, then `python -B src/check.py`. Commit the regenerated canonical, social, structured data and sitemap URLs to the publishing branch. The default build also detects a root CNAME containing harshil.si. Relative links work at both base paths. Wait for DNS and certificate issuance, then enable Enforce HTTPS.
+4. Run `python -B src/build.py --domain`, then `python -B src/check.py`. Commit the regenerated canonical, social, structured data and sitemap URLs to the publishing branch. The default build also detects a root CNAME containing harshilgupta.si. Relative links work at both base paths. Wait for DNS and certificate issuance, then enable Enforce HTTPS.
 5. GitHub Pages handles the redirect for this repository. Check the first Location header and final response with the commands below. Verify anchors in a browser, including the case study, and check for loops or a doubled project path. Other repositories on the account are outside this change.
 
 ```sh
 curl.exe -IL https://harshil-gupta.github.io/Portfolio/
 curl.exe -IL https://harshil-gupta.github.io/Portfolio/aura.html
-curl.exe -IL https://www.harshil.si/
-curl.exe -IL https://harshil.si/research-transfer.html
+curl.exe -IL https://www.harshilgupta.si/
+curl.exe -IL https://harshilgupta.si/research-transfer.html
 ```
 
 For rollback, restore the previous web DNS records before disconnecting the domain from Pages. Remove the custom domain setting and its CNAME, restore the prior published revision and confirm the original project URLs work again.

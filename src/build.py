@@ -7,8 +7,8 @@ from pathlib import Path
 from string import Template
 import content as c
 
-custom = '--domain' in sys.argv or (Path('CNAME').is_file() and Path('CNAME').read_text().strip() == 'harshil.si')
-base = 'https://harshil.si/' if custom else 'https://harshil-gupta.github.io/Portfolio/'
+custom = '--domain' in sys.argv or (Path('CNAME').is_file() and Path('CNAME').read_text().strip() == 'harshilgupta.si')
+base = 'https://harshilgupta.si/' if custom else 'https://harshil-gupta.github.io/Portfolio/'
 urls = []
 
 def source(name):
