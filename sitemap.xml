@@ -1,5 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://harshilgupta.si/aura/</loc></url>
+  <url><loc>https://harshilgupta.si/research/</loc></url>
+  <url><loc>https://harshilgupta.si/hisaab-ai/</loc></url>
+  <url><loc>https://harshilgupta.si/prove-it/</loc></url>
+  <url><loc>https://harshilgupta.si/antara/</loc></url>
   <url><loc>https://harshilgupta.si/</loc></url>
-  <url><loc>https://harshilgupta.si/aura.html</loc></url>
+  <url><loc>https://harshilgupta.si/research/rewards/</loc></url>
+  <url><loc>https://harshilgupta.si/research/environments/</loc></url>
+  <url><loc>https://harshilgupta.si/research/transfer/</loc></url>
+  <url><loc>https://harshilgupta.si/research/benchmarks/</loc></url>
+  <url><loc>https://harshilgupta.si/research/repair/</loc></url>
 </urlset>

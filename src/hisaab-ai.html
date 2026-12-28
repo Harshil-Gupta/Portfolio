@@ -1,0 +1,9 @@
+﻿<h2>One instruction, two ledger entries</h2>
+<p>In the synthetic Sharma order, a shop owner records a sale and an advance in one instruction. The agent separates the sale, payment, reminder and supplier draft so the owner can review each action before anything changes.</p>
+<figure class="ledger"><figcaption>Sample order · Synthetic</figcaption>
+<dl><dt>Sale</dt><dd>₹80,000</dd><dt>Advance received</dt><dd>− ₹30,000</dd><dt>Balance due</dt><dd>₹50,000</dd></dl></figure>
+<h2>Reconciling the payment</h2>
+<p>A statement import can contain an advance that the owner already recorded. Linking the row to the existing receipt prevents double counting. Ambiguous matches stay open for review. The workspace does not move money.</p>
+<h2>What the tests cover</h2>
+<p>The recorded version 3 run passed 298 of 298 mock cases, including duplicate receipts and concurrent stock reservations. The tests use synthetic inputs and simulated provider responses. Live speech recognition accuracy is still an open question.</p>
+<a href="https://github.com/Harshil-Gupta/Hisaab-AI/blob/main/docs/TESTING.md">Read the evaluation report ↗</a>

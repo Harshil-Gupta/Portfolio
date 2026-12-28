@@ -1,393 +1,83 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Harshil Gupta builds AI agents for Kubernetes incident investigation at Salesforce. Explore his backend projects, architecture decisions, and cloud cost results." />
-    <meta id="theme-color" name="theme-color" content="#f5f7fb" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Harshil Gupta | AI &amp; Backend Engineer" />
-    <meta property="og:description" content="Harshil Gupta builds AI agents for Kubernetes incident investigation at Salesforce. Explore his backend projects, architecture decisions, and cloud cost results." />
-    <meta property="og:url" content="https://harshilgupta.si/" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Harshil Gupta — AI &amp; Backend Engineer" />
-    <meta name="twitter:description" content="Harshil Gupta builds AI agents for Kubernetes incident investigation at Salesforce. Explore his backend projects, architecture decisions, and cloud cost results." />
-    <link rel="canonical" href="https://harshilgupta.si/" />
-    <link rel="icon" href="images/favicon.png" type="image/png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="css/style.css" />
-    <meta property="og:image" content="https://harshilgupta.si/images/portfolio-social.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Harshil Gupta, AI and backend engineering" />
-    <meta name="twitter:image" content="https://harshilgupta.si/images/portfolio-social.jpg" />
-    <meta name="twitter:image:alt" content="Harshil Gupta, AI and backend engineering" />
-    <script type="application/ld+json">
-      {
-        "@context": "https://schema.org",
-        "@type": "ProfilePage",
-        "url": "https://harshilgupta.si/",
-        "mainEntity": {
-          "@type": "Person",
-          "@id": "https://harshilgupta.si/#harshil-gupta",
-          "name": "Harshil Gupta",
-          "url": "https://harshilgupta.si/",
-          "jobTitle": "Senior Software Engineer",
-          "worksFor": {
-            "@type": "Organization",
-            "name": "Salesforce"
-          },
-          "knowsAbout": [
-            "AI agents",
-            "Backend engineering",
-            "Kubernetes",
-            "Distributed systems",
-            "Knowledge graphs"
-          ],
-          "sameAs": [
-            "https://github.com/Harshil-Gupta",
-            "https://www.linkedin.com/in/harshilgupta28/"
-          ]
-        }
-      }
-    </script>
-    <title>Harshil Gupta | AI &amp; Backend Engineer</title>
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header" id="header">
-      <nav class="nav container" aria-label="Main navigation">
-        <a class="brand" href="#home" aria-label="Harshil Gupta home">
-          <span class="brand-mark">HG</span>
-          <span class="brand-text">Harshil Gupta</span>
-        </a>
-
-        <button class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open menu">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme" aria-pressed="false">
-          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
-          </svg>
-          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-          </svg>
-        </button>
-
-        <div class="nav-menu" id="nav-menu">
-          <ul class="nav-list">
-            <li><a href="#projects" class="nav-link">Projects</a></li>
-            <li><a href="#code" class="nav-link">Code</a></li>
-            <li><a href="#experience" class="nav-link">Experience</a></li>
-            <li><a href="#research" class="nav-link">Research</a></li>
-            <li><a href="#roblox" class="nav-link">Games</a></li>
-            <li><a href="#contact" class="nav-link">Contact</a></li>
-            <li>
-              <a class="nav-button" href="https://drive.google.com/file/d/1INKg2XO__PhpSbs7H1Zw32vh2TOo-i2_/view" target="_blank" rel="noreferrer">Resume</a>
-            </li>
-          </ul>
-        </div>
-      </nav>
-    </header>
-
-    <main id="main" tabindex="-1">
-      <section class="hero" id="home">
-        <div class="container hero-inner">
-          <div class="hero-copy">
-            <p class="eyebrow">Senior Software Engineer · AI &amp; Backend</p>
-            <h1>I build AI agents for engineers on call.</h1>
-            <p class="supporting-copy">
-              At Salesforce, I build the backend for Aura, an AI platform that investigates Kubernetes incidents and shows engineers the evidence behind each conclusion.
-            </p>
-            <div class="cta-row">
-              <a class="button button-primary" href="aura.html">Read the Aura case study &rarr;</a>
-              <a class="button button-secondary" href="#contact">Discuss a role or project</a>
-            </div>
-            <div class="social-row" aria-label="Social links">
-              <a class="social-icon" href="https://github.com/Harshil-Gupta" target="_blank" rel="noreferrer" aria-label="GitHub" title="GitHub">
-                <img src="images/Social/github.svg" alt="" />
-              </a>
-              <a class="social-icon" href="https://www.linkedin.com/in/harshilgupta28/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
-                <img src="images/Social/linkedin.svg" alt="" />
-              </a>
-              <a class="social-icon" href="https://x.com/HarshilG28" target="_blank" rel="noreferrer" aria-label="X (Twitter)" title="X (Twitter)">
-                <img src="images/Social/x.svg" alt="" />
-              </a>
-            </div>
-          </div>
-
-          <div class="hero-visual" id="incident-walkthrough">
-            <section class="visual-panel" aria-labelledby="walkthrough-title">
-              <p class="walkthrough-caption">Aura · Fictional incident</p>
-              <h2 id="walkthrough-title">Why did checkout slow down?</h2>
-              <div class="incident-steps">
-                <details name="incident" open>
-                  <summary>01 <span>Alert arrives</span></summary>
-                  <p>Checkout latency spikes. The on-call engineer asks the agent to investigate.</p>
-                </details>
-                <details name="incident">
-                  <summary>02 <span>Trace the dependencies</span></summary>
-                  <p>Aura maps the alert to the checkout service and checks which dependencies and deployments could explain the slowdown.</p>
-                </details>
-                <details name="incident">
-                  <summary>03 <span>Test competing explanations</span></summary>
-                  <p>One agent checks a recent release while another checks the database. Traces show slow requests on the new version, but the database evidence is incomplete.</p>
-                </details>
-                <details name="incident">
-                  <summary>04 <span>Review the evidence</span></summary>
-                  <p>Aura links the slow traces and flags the database question as unresolved. The engineer reviews the release before deciding whether to roll it back.</p>
-                </details>
-              </div>
-            </section>
-          </div>
-        </div>
-      </section>
-
-      <aside class="container impact-strip" aria-label="Selected engineering results">
-        <a href="aura.html#evaluation"><span>Salesforce</span><strong>4–6 hours a week</strong>of manual reporting replaced by a dashboard</a>
-        <a href="#natwest"><span>NatWest Group</span><strong>Up to 25% lower</strong>storage costs after migrating Oracle data to S3</a>
-        <a href="#natwest"><span>NatWest Group</span><strong>Nearly 40% lower</strong>compute costs after tuning EMR</a>
-      </aside>
-
-      <section class="section" id="projects">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="eyebrow eyebrow-contrast">Selected work</p>
-            <h2>Engineering projects</h2>
-          </div>
-
-          <div class="project-grid">
-            <article class="project-card aura-card">
-              <div class="project-topline">
-                <span class="project-type">SRE / Agentic Systems</span>
-                <span class="project-technology">TypeScript · Mastra · MCP</span>
-              </div>
-              <h3>Aura</h3>
-              <p>
-                On-call engineers had to piece together evidence across tools. I helped split one troubleshooting agent into parallel investigations and built a Neo4j graph of roughly 300 infrastructure node types.
-              </p>
-              <a class="aura-preview aura-preview-trigger"
-                href="https://www.youtube.com/watch?v=k4b3m1pFbUM"
-                data-embed-url="https://www.youtube-nocookie.com/embed/k4b3m1pFbUM?autoplay=1"
-                aria-label="Play the Salesforce AIOps talk">
-                <img src="images/aura-talk-thumbnail.jpg" alt="" width="1280" height="720" loading="lazy" />
-                <span class="aura-preview-play" aria-hidden="true">&#9654;</span>
-              </a>
-              <div class="project-links">
-                <a href="aura.html">Read the Aura case study &rarr;</a>
-                <a href="https://www.youtube.com/watch?v=k4b3m1pFbUM">Watch on YouTube &rarr;</a>
-              </div>
-            </article>
-
-            <article class="project-card">
-              <div class="project-topline">
-                <span class="project-type">Android · Web</span>
-              </div>
-              <h3>Antara</h3>
-              <p>How quickly can you name a song? I built Antara around one guess and three clips of increasing length. Try the daily puzzle on the web or play offline on Android.</p>
-              <div class="antara-gallery">
-                <img src="https://antara.harshilgupta.workers.dev/assets/screens/home.png" alt="Antara home screen with the daily challenge and streaks" width="720" height="1280" loading="lazy" />
-                <img src="https://antara.harshilgupta.workers.dev/assets/screens/game.png" alt="Antara round with progressive audio clues and song choices" width="720" height="1280" loading="lazy" />
-              </div>
-              <div class="project-links">
-                <a href="https://antara.harshilgupta.workers.dev/daily-puzzle.html">Play the daily puzzle &rarr;</a>
-                <a href="https://antara.harshilgupta.workers.dev/">Explore Antara &rarr;</a>
-                <a href="https://play.google.com/store/apps/details?id=com.antara.app">Get the Android app &rarr;</a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="container code-section" id="code" aria-labelledby="code-title">
-        <h2 id="code-title">Backend code on GitHub</h2>
-        <a class="repo-link" href="https://github.com/Harshil-Gupta/consolidated-platform">
-          <strong>Legacy Vault</strong>
-          <span>See how a FastAPI service separates owner and dependent access to financial records.</span>
-          <b>Python · PostgreSQL ↗</b>
-        </a>
-        <a class="repo-link" href="https://github.com/Harshil-Gupta/EcoEquity">
-          <strong>EcoEquity</strong>
-          <span>Explore the backend for a personal stock tracker and its discussion threads.</span>
-          <b>Spring Boot · MongoDB ↗</b>
-        </a>
-      </section>
-
-      <section class="section section-panel" id="experience">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="eyebrow eyebrow-contrast">Experience</p>
-            <h2>AI and backend engineering</h2>
-          </div>
-
-          <div class="timeline">
-            <article class="timeline-item">
-              <div class="timeline-badge timeline-logo">
-                <img src="images/CompanyLogos/salesforce.svg" alt="Salesforce" />
-              </div>
-              <div class="timeline-content">
-                <div class="timeline-header">
-                  <div>
-                    <p class="role-title">AI Engineer / Senior Software Engineer</p>
-                    <p class="meta">Salesforce · Bangalore · Dec 2025 - Present</p>
-                  </div>
-                </div>
-                <ul>
-                  <li>Helped the AOX team split a single troubleshooting agent into parallel investigations. Aura traces claims to tool calls and holds back answers when confidence is too low.</li>
-                  <li>Built a schema-first Neo4j infrastructure knowledge graph modeling approximately 300 node types, with deterministic relationships and cluster coverage reporting.</li>
-                  <li>Built stratified feedback sampling and an automated weekly performance dashboard, replacing a manual report that took about 4–6 hours each week.</li>
-                  <li>Added runtime kill switches, prompt-injection tests, and safeguards for write operations and generated knowledge.</li>
-                  <li>I'm building a framework for A/B testing prompts and tool sets (in progress).</li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="timeline-item" id="natwest">
-              <div class="timeline-badge alt timeline-logo">
-                <img src="images/CompanyLogos/natwest.svg" alt="NatWest" />
-              </div>
-              <div class="timeline-content">
-                <div class="timeline-header">
-                  <div>
-                    <p class="role-title">Senior Software Engineer / Software Engineer</p>
-                    <p class="meta">NatWest Group · 2023 - 2025</p>
-                  </div>
-                </div>
-                <ul>
-                  <li>Onboarded 5+ data products using OBDEF and AWS Deequ checks to improve data quality across data in transit and at rest.</li>
-                  <li>To cut data platform costs, I migrated on-premises Oracle data to S3 with Airflow and tuned EMR. Storage costs fell by up to 25% and compute costs by nearly 40%.</li>
-                  <li>Built SQL transformations for nested data and Kafka-to-Parquet pipelines on S3; supported DataZone integration, testing, and Terraform-managed AWS infrastructure.</li>
-                </ul>
-              </div>
-            </article>
-
-            <article class="timeline-item">
-              <div class="timeline-badge timeline-logo">
-                <img src="images/CompanyLogos/rbs.svg" alt="Royal Bank of Scotland" />
-              </div>
-              <div class="timeline-content">
-                <div class="timeline-header">
-                  <div>
-                    <p class="role-title">Machine Learning and Operations Intern</p>
-                    <p class="meta">Royal Bank of Scotland · Gurugram · June 2022 - Aug 2022</p>
-                  </div>
-                </div>
-                <ul>
-                  <li>Assisted the Data and Analytics team in building an MLOps framework for its new customer conversation intelligence (CCI) model.</li>
-                  <li>Developed monitoring scripts to support smooth execution of the CCI model and helped gather label data for model validation.</li>
-                </ul>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-panel" id="research">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="eyebrow eyebrow-contrast">Research</p>
-            <h2>Applied machine learning</h2>
-          </div>
-
-          <div class="research-list reveal">
-            <article class="research-item">
-              <div>
-                <p class="research-topic">EEG-based Emotion Recognition</p>
-                <h3>Emotion Recognition through multimodal affective signal analysis</h3>
-              </div>
-              <p>
-                Explored classification systems for valence, arousal, dominance, and liking dimensions using machine learning techniques and
-                signal interpretation pipelines.
-              </p>
-              <div class="research-meta">
-                <span>Research</span>
-                <span>Python · ML</span>
-                <span><a href="https://github.com/Harshil-Gupta/EmotionRecognition/blob/main/Springer%20Journal%20Paper.pdf" target="_blank" rel="noreferrer">Read the paper &rarr;</a></span>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section container" id="skills">
-        <h2>Technical skills</h2>
-        <dl class="skills-grid">
-          <dt>AI systems</dt><dd>Agent orchestration, Mastra, MCP, retrieval, evaluation, prompt-injection testing</dd>
-          <dt>Backend</dt><dd>Python, TypeScript, REST, GraphQL, PostgreSQL, Neo4j</dd>
-          <dt>Infrastructure and data</dt><dd>Kubernetes, AWS, GCP, Terraform, Docker, Kafka, Airflow, EMR</dd>
-        </dl>
-      </section>
-
-      <section class="section section-panel" id="highlights">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="eyebrow eyebrow-contrast">Highlights</p>
-            <h2>Selected accomplishments</h2>
-          </div>
-
-          <div class="highlight-grid reveal">
-            <div class="highlight-item"><span>GCP AI Skills Hackathon winner</span></div>
-            <div class="highlight-item"><span>AWS Developer Associate</span></div>
-            <div class="highlight-item"><span>AWS Cloud Practitioner</span></div>
-            <div class="highlight-item"><a href="https://www.udacity.com/certificate/e/9ff87d14-8177-11ef-8976-37b10c30d375" target="_blank" rel="noreferrer">Udacity Full Stack Developer</a></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-panel" id="roblox">
-        <div class="container">
-          <div class="section-heading">
-            <h2>Roblox Game Developer</h2>
-          </div>
-          <div class="project-grid">
-            <article class="project-card game-card game-card-midnight">
-              <h3>Midnight: Lost &amp; Found</h3>
-              <p>A stealth game set in a midnight train station. Recover two noisy suitcases and make it to the train before the guards catch you.</p>
-              <div class="project-links">
-                <a href="https://www.roblox.com/games/120857196982614/Midnight-Lost-Found" aria-label="Play Midnight: Lost &amp; Found on Roblox">Play on Roblox &rarr;</a>
-              </div>
-            </article>
-            <article class="project-card game-card game-card-shaadi">
-              <h3>Shaadi Shift: Indian Wedding Game</h3>
-              <p>Run an Indian wedding solo or with friends. Serve mocktails at the sangeet, complete the rangoli, and clear the way for the baraat.</p>
-              <div class="project-links">
-                <a href="https://www.roblox.com/games/82749769294199/Shaadi-Shift-Indian-Wedding-Game" aria-label="Play Shaadi Shift: Indian Wedding Game on Roblox">Play on Roblox &rarr;</a>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" id="about">
-        <div class="container">
-          <div class="section-heading reveal">
-            <p class="eyebrow eyebrow-contrast">About</p>
-            <h2>Why I build reliability tools</h2>
-          </div>
-
-          <div class="about-copy">
-            <p>I like turning the things engineers learn on call into tools the next person can use. A useful reliability tool helps engineers understand what happened and decide what to do next.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section section-cta" id="contact">
-        <div class="container contact-wrap reveal">
-          <div>
-            <p class="eyebrow eyebrow-contrast">Contact</p>
-            <h2>Discuss a role or project</h2>
-          </div>
-          <p>
-            Hiring for a senior AI or backend role? Tell me about the team. For freelance work, share the workflow you want to automate, the systems involved, and your timeline.
-          </p>
-
-          <p>Send a note below or <a class="text-link" href="mailto:work.harshilgupta@gmail.com">email me directly</a>.</p>
-          <form class="contact-form" action="https://formspree.io/f/xeqvzjbn" method="POST">
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harshil Gupta | AI Engineer &amp; Independent Researcher</title><meta name="description" content="AI agents at Salesforce and independent research on evaluation, reinforcement learning environments and verifiable rewards.">
+<meta name="theme-color" content="#0a0b0c"><link rel="icon" href="./images/favicon.png">
+<link rel="canonical" href="https://harshilgupta.si/">
+<meta property="og:url" content="https://harshilgupta.si/"><meta property="og:title" content="Harshil Gupta | AI Engineer &amp; Independent Researcher">
+<meta property="og:type" content="website"><meta property="og:description" content="AI agents at Salesforce and independent research on evaluation, reinforcement learning environments and verifiable rewards.">
+<meta property="og:image" content="https://harshilgupta.si/images/portfolio-social.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="./fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="./css/v2.css"><script type="application/ld+json">{"@type": "Person", "name": "Harshil Gupta", "url": "https://harshilgupta.si/", "jobTitle": "AI Engineer", "worksFor": {"@type": "Organization", "name": "Salesforce"}, "sameAs": ["https://www.linkedin.com/in/harshilgupta28/", "https://github.com/Harshil-Gupta", "https://scholar.google.com/citations?user=YOvE9DkAAAAJ&hl=en", "https://x.com/HarshilG28"], "@context": "https://schema.org", "image": "https://harshilgupta.si/images/portfolio-social.jpg"}</script>
+<script defer src="./js/v2.js"></script></head>
+<body id="top"><a href="#main" class="skip">Skip to content</a>
+<header class="bar"><div class="wrap"><a class="brand" href="#home" aria-label="Harshil Gupta home"><svg width="49" height="30" viewBox="0 0 49 30" fill="currentColor" aria-hidden="true"><path d="M5 2h6L9 12h8l2-10h6l-5 26h-6l2-11H8L6 28H0zM46 8H32l-3 14h9l1-5h-5l1-5h11l-3 16H22l5-26h20z"/></svg></a>
+<nav><a href="#projects">Work</a><a href="./research/">Research</a><a href="#experience">Experience</a><a href="#about">About</a></nav>
+<a class="talk" href="#contact">Contact <b>↗</b></a></div></header>
+<main id="main" class="wrap " tabindex="-1"><section id="home">
+<div class="intro">
+ <div class="kicker"><i></i> AI engineer <em>/</em> Independent researcher</div>
+ <h1><span>HARSHIL</span> <span>GUPTA<b>.</b></span></h1>
+ <p class="statement">I build intelligent systems that reason, act and improve.</p>
+ <p>AI engineer at <strong>Salesforce</strong>. I work on AI agents, evaluations and reinforcement learning environments.</p>
+ <div class="actions"><a class="button primary" href="#projects">Explore my work ↓</a><a class="button" href="#research">Read my research ↗</a><a class="resume" href="https://drive.google.com/uc?export=download&amp;id=126G6AYmrLniSrF8OSPeGXxochpVsKKIR">Download résumé ↓</a></div>
+</div>
+<figure id="incident-walkthrough">
+ <div class="graph">
+ <svg viewBox="0 0 600 600" aria-hidden="true">
+ <g class="guides"><circle cx="300" cy="300" r="254" stroke-dasharray="1 6" stroke-width="4"/><circle cx="300" cy="300" r="226"/><path d="M0 300H600M300 0V600" stroke-dasharray="3 7"/><path d="M0 12h24M12 0v24M576 12h24M588 0v24M0 588h24M12 576v24M576 588h24M588 576v24"/></g>
+ <image class="threads" href="images/loop.svg" width="600" height="600"/>
+ <path class="orbit" d="M158 151Q390 -12 484 221T400 470T111 385T158 151Z"/>
+ </svg>
+ <button type="button" data-trace="Plan · Investigate a spike in checkout latency." aria-pressed="true">Planning</button><button type="button" data-trace="Tools · Compare release traces with database timings." aria-pressed="false">Tools</button><button type="button" data-trace="Verify · Slow traces match the new release. Database evidence is incomplete." aria-pressed="false">Verification</button><button type="button" data-trace="Feedback · Flag the missing evidence for engineer review." aria-pressed="false">Feedback</button>
+ </div>
+ <figcaption><span class="kicker">Fig. 01 &nbsp; / &nbsp; Agent loop</span> <span>Synthetic trace</span></figcaption>
+ <noscript><ol><li>Plan · Investigate a spike in checkout latency.</li><li>Tools · Compare release traces with database timings.</li><li>Verify · Slow traces match the new release. Database evidence is incomplete.</li><li>Feedback · Flag the missing evidence for engineer review.</li></ol></noscript><output>Plan · Investigate a spike in checkout latency.</output>
+</figure>
+</section>
+<section id="projects"><div class="heading"><h2>Selected work</h2><small>[ 01 — 05 ]</small></div>
+<article class="project aura">
+    <div><small>01 &nbsp; / &nbsp; Production · Salesforce</small>
+    <h3><a href="aura/">AURA <span aria-hidden="true">↗</span></a></h3>
+    <p class="lead">When checkout slows down, how can an engineer tell which change caused it?</p><p>I helped split one troubleshooting agent into parallel investigations. A reconciler traces claims to tool calls and withholds low-confidence answers. I built a Neo4j graph covering roughly 300 infrastructure node types and automated weekly feedback reporting, saving 4–6 hours per week.</p><p class="stack">TypeScript · Mastra · MCP · Neo4j</p>
+    <div class="links"><a href="aura/">Case study ↗</a><a href="https://www.youtube.com/watch?v=k4b3m1pFbUM">Team talk ↗</a></div></div>
+    <figure><a href="https://www.youtube.com/watch?v=k4b3m1pFbUM"><img src="images/aura-talk-thumbnail.jpg" width="1280" height="720" loading="lazy" alt="Salesforce team talk on AIOps at KubeCon"></a></figure></article><article class="project transfer">
+    <div><small>02 &nbsp; / &nbsp; Independent · Paused</small>
+    <h3><a href="research/">Frontier AI Research <span aria-hidden="true">↗</span></a></h3>
+    <p class="lead">Does a better score in one environment translate into better decisions elsewhere?</p><p>I study reinforcement learning environments, reward checks and transfer between tasks. The public repository includes evidence reviews, reproducible synthetic experiments and negative results.</p><p class="stack">Simulation · Verifiable rewards · Evaluation</p>
+    <div class="links"><a href="research/">Research index ↗</a><a href="https://github.com/Harshil-Gupta/frontier-ai-research">GitHub ↗</a></div></div>
+    <figure><svg viewBox="0 0 520 320" aria-hidden="true"><g><path d="M40 225 C190 40 255 290 480 45"/><path d="M40 227 C190 44 255 287 480 50"/><path d="M40 229 C190 48 255 284 480 55"/><path d="M40 231 C190 52 255 281 480 60"/><path d="M40 233 C190 56 255 278 480 65"/><path d="M40 235 C190 60 255 275 480 70"/><path d="M40 237 C190 64 255 272 480 75"/><path d="M40 239 C190 68 255 269 480 80"/><path d="M40 241 C190 72 255 266 480 85"/><path d="M40 243 C190 76 255 263 480 90"/><path d="M40 245 C190 80 255 260 480 95"/><path d="M40 247 C190 84 255 257 480 100"/><path d="M40 249 C190 88 255 254 480 105"/><path d="M40 251 C190 92 255 251 480 110"/><path d="M40 253 C190 96 255 248 480 115"/><path d="M40 255 C190 100 255 245 480 120"/><path d="M40 257 C190 104 255 242 480 125"/><path d="M40 259 C190 108 255 239 480 130"/><path d="M40 261 C190 112 255 236 480 135"/><path d="M40 263 C190 116 255 233 480 140"/><path d="M40 265 C190 120 255 230 480 145"/><path d="M40 267 C190 124 255 227 480 150"/><path d="M40 269 C190 128 255 224 480 155"/><path d="M40 271 C190 132 255 221 480 160"/><path d="M40 273 C190 136 255 218 480 165"/><path d="M40 275 C190 140 255 215 480 170"/><path d="M40 277 C190 144 255 212 480 175"/><path d="M40 279 C190 148 255 209 480 180"/><path d="M40 281 C190 152 255 206 480 185"/><path d="M40 283 C190 156 255 203 480 190"/><path d="M40 285 C190 160 255 200 480 195"/><path d="M40 287 C190 164 255 197 480 200"/><path d="M40 289 C190 168 255 194 480 205"/><path d="M40 291 C190 172 255 191 480 210"/><path d="M40 293 C190 176 255 188 480 215"/><path d="M40 295 C190 180 255 185 480 220"/><path d="M40 297 C190 184 255 182 480 225"/><path d="M40 299 C190 188 255 179 480 230"/></g></svg><figcaption>Practice → Transfer</figcaption></figure></article><article class="project voice">
+    <div><small>03 &nbsp; / &nbsp; Prototype</small>
+    <h3><a href="hisaab-ai/">Hisaab AI <span aria-hidden="true">↗</span></a></h3>
+    <p class="lead">How can a spoken instruction become a business transaction the owner can check?</p><p>I built a voice-first agent that turns speech into a structured action plan. The owner approves the action before execution. A deterministic check reconciles the resulting records with the plan. The documented evaluation suite uses mocks, so it cannot establish live transaction reliability.</p><p class="stack">Next.js · PostgreSQL · Sarvam</p>
+    <div class="links"><a href="hisaab-ai/">Case study ↗</a><a href="https://github.com/Harshil-Gupta/Hisaab-AI">GitHub ↗</a></div></div>
+    <figure><svg viewBox="0 0 520 320" aria-hidden="true"><g><path stroke-width="3" d="M40 89.26563477495696v121.46873045008608"/><path stroke-width="3" d="M46 128.28630461032824v43.42739077934349"/><path stroke-width="3" d="M52 75.92445779209905v148.1510844158019"/><path stroke-width="3" d="M58 80.2850894814114v139.4298210371772"/><path stroke-width="3" d="M64 131.02754957712335v37.94490084575331"/><path stroke-width="3" d="M70 114.0448509683205v71.910298063359"/><path stroke-width="3" d="M76 143.262620949585v13.474758100830009"/><path stroke-width="3" d="M82 120.92072503229845v58.158549935403094"/><path stroke-width="3" d="M88 83.30920394372734v133.38159211254532"/><path stroke-width="3" d="M94 141.00104222022495v17.997915559550094"/><path stroke-width="3" d="M100 69.45631942280285v161.0873611543943"/><path stroke-width="3" d="M106 93.8516814447049v112.29663711059021"/><path stroke-width="3" d="M112 124.41141520428475v51.177169591430506"/><path stroke-width="3" d="M118 117.37863426743684v65.24273146512633"/><path stroke-width="3" d="M124 143.29392195390514v13.412156092189722"/><path stroke-width="3" d="M130 136.85782309162917v26.284353816741675"/><path stroke-width="3" d="M136 129.74301579599972v40.51396840800055"/><path stroke-width="3" d="M142 143.14989412562153v13.70021174875692"/><path stroke-width="3" d="M148 139.71560751005768v20.56878497988464"/><path stroke-width="3" d="M154 141.41291666304977v17.174166673900455"/><path stroke-width="3" d="M160 136.62354503584396v26.752909928312093"/><path stroke-width="3" d="M166 128.18334484094262v43.63331031811473"/><path stroke-width="3" d="M172 143.45111708932376v13.097765821352493"/><path stroke-width="3" d="M178 139.31469304562847v21.37061390874307"/><path stroke-width="3" d="M184 122.07446599218733v55.85106801562535"/><path stroke-width="3" d="M190 129.18986330475087v41.62027339049824"/><path stroke-width="3" d="M196 72.17516768803007v155.64966462393986"/><path stroke-width="3" d="M202 109.57620772506385v80.84758454987231"/><path stroke-width="3" d="M208 89.86659302732406v120.26681394535187"/><path stroke-width="3" d="M214 86.24042122731085v127.5191575453783"/><path stroke-width="3" d="M220 144.3703330619943v11.259333876011404"/><path stroke-width="3" d="M226 143.91548415538375v12.169031689232478"/><path stroke-width="3" d="M232 122.83168884068827v54.33662231862346"/><path stroke-width="3" d="M238 116.59200966799212v66.81598066401577"/><path stroke-width="3" d="M244 66.02484942720191v167.95030114559617"/><path stroke-width="3" d="M250 123.15283569798316v53.694328604033686"/><path stroke-width="3" d="M256 85.48506021482608v129.02987957034784"/><path stroke-width="3" d="M262 98.66440014103455v102.67119971793089"/><path stroke-width="3" d="M268 139.08166114142924v21.836677717141534"/><path stroke-width="3" d="M274 137.2140019493863v25.571996101227406"/><path stroke-width="3" d="M280 140.2722135935183v19.45557281296339"/><path stroke-width="3" d="M286 134.6778515226038v30.644296954792402"/><path stroke-width="3" d="M292 130.0382949236803v39.92341015263939"/><path stroke-width="3" d="M298 144.3757109491258v11.248578101748445"/><path stroke-width="3" d="M304 140.78334820206612v18.433303595867784"/><path stroke-width="3" d="M310 134.41419997945826v31.171600041083455"/><path stroke-width="3" d="M316 138.71999903735193v22.560001925296156"/><path stroke-width="3" d="M322 133.59469221959998v32.81061556080003"/><path stroke-width="3" d="M328 143.55831576676434v12.883368466471307"/><path stroke-width="3" d="M334 125.81931920404396v48.361361591912065"/><path stroke-width="3" d="M340 99.85203298886766v100.29593402226467"/><path stroke-width="3" d="M346 138.98789861982942v22.02420276034114"/><path stroke-width="3" d="M352 65.93463519108944v168.13072961782112"/><path stroke-width="3" d="M358 95.38137178067372v109.23725643865257"/><path stroke-width="3" d="M364 110.65667880348784v78.68664239302433"/><path stroke-width="3" d="M370 105.81500111033594v88.3699977793281"/><path stroke-width="3" d="M376 143.8421120717472v12.315775856505596"/><path stroke-width="3" d="M382 120.48725351661162v59.02549296677675"/><path stroke-width="3" d="M388 97.5634101809085v104.873179638183"/><path stroke-width="3" d="M394 124.9704892678136v50.059021464372776"/><path stroke-width="3" d="M400 61.95921210214193v176.08157579571613"/><path stroke-width="3" d="M406 109.86078758711238v80.27842482577525"/><path stroke-width="3" d="M412 106.97401202897868v86.05197594204263"/><path stroke-width="3" d="M418 112.92914506726231v74.14170986547539"/><path stroke-width="3" d="M424 144.75374884053386v10.492502318932264"/><path stroke-width="3" d="M430 138.26843749791936v23.463125004161242"/><path stroke-width="3" d="M436 133.55653278569906v32.88693442860186"/><path stroke-width="3" d="M442 138.14611391573735v23.70777216852529"/><path stroke-width="3" d="M448 136.6666853465845v26.666629306830984"/><path stroke-width="3" d="M454 144.0441727486022v11.911654502795615"/><path stroke-width="3" d="M460 134.60615066612385v30.78769866775229"/><path stroke-width="3" d="M466 129.81531489684028v40.36937020631943"/><path stroke-width="3" d="M472 143.06382004953494v13.872359900930135"/><path stroke-width="3" d="M478 143.5913352304514v12.817329539097209"/></g></svg><figcaption>Speak → Approve → Reconcile</figcaption></figure></article><article class="project proof">
+    <div><small>04 &nbsp; / &nbsp; Prototype</small>
+    <h3><a href="prove-it/">Prove It <span aria-hidden="true">↗</span></a></h3>
+    <p class="lead">Did a Solana token actually reach the price someone claimed on X?</p><p>I built a fact-checking agent that compares a price claim with observed swaps and finalized Solana transactions. Each verdict links to the trades behind it and explains where the search stopped.</p><p class="stack">TypeScript · Solana · CoinGecko</p>
+    <div class="links"><a href="prove-it/">Case study ↗</a><a href="https://harshil-gupta.github.io/prove-it-solana/">Live demo ↗</a><a href="https://github.com/Harshil-Gupta/prove-it-solana">GitHub ↗</a></div></div>
+    <figure><svg viewBox="0 0 520 320" aria-hidden="true"><g><ellipse cx="194" cy="150" rx="103" ry="23" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="27" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="31" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="35" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="39" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="43" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="47" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="51" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="55" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="59" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="63" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="67" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="71" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="75" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="79" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="83" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="87" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="91" transform="rotate(-40 194 150)"/><ellipse cx="194" cy="150" rx="103" ry="95" transform="rotate(-40 194 150)"/><ellipse cx="326" cy="150" rx="103" ry="23" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="27" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="31" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="35" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="39" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="43" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="47" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="51" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="55" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="59" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="63" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="67" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="71" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="75" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="79" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="83" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="87" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="91" transform="rotate(40 326 150)"/><ellipse cx="326" cy="150" rx="103" ry="95" transform="rotate(40 326 150)"/></g></svg><figcaption>On-chain record + Market evidence</figcaption></figure></article><article class="project music">
+    <div><small>05 &nbsp; / &nbsp; Personal project</small>
+    <h3><a href="antara/">Antara <span aria-hidden="true">↗</span></a></h3>
+    <p class="lead">Can you name a song from its opening seconds?</p><p>I designed a mobile guessing game around one guess and three progressively longer audio clues. The Android app streams previews and keeps progress on the device. On the web, a daily puzzle gives everyone the same challenge.</p><p class="stack">Android · Web · Audio playback</p>
+    <div class="links"><a href="antara/">Case study ↗</a><a href="https://antara.harshilgupta.workers.dev/daily-puzzle.html">Daily puzzle ↗</a><a href="https://antara.harshilgupta.workers.dev/">Website ↗</a><a href="https://antara.harshilgupta.workers.dev/party">Play with friends ↗</a></div></div>
+    <figure><div class="phones"><img loading="lazy" width="720" height="1280" src="https://antara.harshilgupta.workers.dev/assets/screens/home.png" alt="Antara daily challenge"><img loading="lazy" width="720" height="1280" src="https://antara.harshilgupta.workers.dev/assets/screens/game.png" alt="Song choices after an audio clue"></div><figcaption>Antara · Daily puzzle</figcaption></figure></article>
+<div id="code" class="links">More code <a href="https://github.com/Harshil-Gupta/consolidated-platform">Legacy Vault ↗</a><a href="https://github.com/Harshil-Gupta/EcoEquity">EcoEquity ↗</a></div>
+<div id="roblox" class="links">Roblox games <a href="https://www.roblox.com/games/120857196982614/Midnight-Lost-Found">Midnight · Lost &amp; Found ↗</a><a href="https://www.roblox.com/games/82749769294199/Shaadi-Shift-Indian-Wedding-Game">Shaadi Shift ↗</a></div>
+</section>
+<section id="research"><small>Research laboratory &nbsp; / &nbsp; Independent</small>
+<h2>How do we know an AI agent is <b>actually improving?</b></h2>
+<div class="links research-links"><a href="research/">Explore the research section →</a><a href="https://github.com/Harshil-Gupta/frontier-ai-research">Research on GitHub ↗</a></div>
+<details><summary><small>01</small>Reward correctness and verifiable rewards</summary><p>Can a verifier give full credit when an agent leaves the wrong state behind?</p><a href="research/rewards/">Read research plan →</a></details><details><summary><small>02</small>Training environment selection</summary><p>Which practice tasks make the best use of a fixed interaction budget?</p><a href="research/environments/">Read research plan →</a></details><details><summary><small>03</small>Cross-environment generalization and negative transfer</summary><p>Can an agent improve on its practice task while losing a skill elsewhere?</p><a href="research/transfer/">Read research plan →</a></details><details><summary><small>04</small>Benchmark and evaluation reliability</summary><p>Would a different set of tasks reverse the ranking of two agents?</p><a href="research/benchmarks/">Read research plan →</a></details><details><summary><small>05</small>Agent repair and self-improvement</summary><p>Does feedback correct a recurring error or just help an agent retry?</p><a href="research/repair/">Read research plan →</a></details>
+<div class="links">Earlier work <a href="https://github.com/Harshil-Gupta/EmotionRecognition/blob/main/Springer%20Journal%20Paper.pdf">EEG-based emotion recognition ↗</a><a href="https://scholar.google.com/citations?user=YOvE9DkAAAAJ&amp;hl=en">Google Scholar ↗</a></div></section>
+<section id="experience"><h2>Experience</h2><article class="job"><small>Dec 2025 — Present</small><div><h3>Salesforce</h3><strong>AI Engineer / Senior Software Engineer · Bangalore</strong><p>I build multi-agent incident investigation systems, evaluate the evidence behind answers and test safeguards for write operations and prompt injection. I replaced a weekly manual report with a dashboard using stratified feedback samples.</p></div></article><article class="job"><small>Dec 2026 · Paused</small><div><h3>Independent research</h3><strong>AI researcher</strong><p>I explore agent learning in simulated environments, with a focus on verifiable feedback and negative transfer.</p></div></article><article class="job" id="natwest"><small>2023 — 2025</small><div><h3>NatWest Group</h3><strong>Senior Software Engineer / Software Engineer</strong><p>I migrated Oracle data to S3 with Airflow and tuned EMR, cutting storage costs by up to 25% and compute costs by nearly 40%. I built Kafka-to-Parquet pipelines and onboarded 5+ data products with quality checks.</p></div></article><article class="job"><small>Jun — Aug 2022</small><div><h3>Royal Bank of Scotland</h3><strong>Machine Learning and Operations Intern · Gurugram</strong><p>I helped build an MLOps framework for a customer conversation intelligence model, wrote monitoring scripts and gathered labels for validation.</p></div></article></section>
+<section id="skills"><h2>Technical expertise</h2><details><summary>AI and agent engineering</summary><p>Mastra, MCP, retrieval, agent orchestration, knowledge graphs</p></details><details><summary>ML research and evaluation</summary><p>Python, simulation environments, verifiable rewards, feedback sampling, prompt-injection testing</p></details><details><summary>Backend and distributed systems</summary><p>TypeScript, Python, FastAPI, REST, GraphQL, Kafka, PostgreSQL, Neo4j</p></details><details><summary>Data and cloud infrastructure</summary><p>AWS, GCP, EMR, S3, Airflow, SQL, Parquet, AWS Deequ</p></details><details><summary>Developer tools and reliability</summary><p>Docker, Kubernetes, Terraform, monitoring, feature flags, runtime kill switches</p></details>
+<p id="highlights">GCP AI Skills Hackathon winner · AWS Developer Associate · AWS Cloud Practitioner · <a href="https://www.udacity.com/certificate/e/9ff87d14-8177-11ef-8976-37b10c30d375">Udacity Full Stack Developer ↗</a></p></section>
+<section id="about"><small>About me</small><p>At NatWest, I learned to follow a record from a Kafka stream all the way to storage. When something went wrong, that path mattered.</p><p>Now I follow an agent’s answer back to the tools it called. Building AURA at Salesforce led me to a question I explore independently. When we reward an agent for a good answer, what exactly are we teaching it?</p></section>
+<section id="contact"><h2>Let's build something <b>that matters.</b></h2>
+<a class="mail" href="mailto:work.harshilgupta@gmail.com">work.harshilgupta@gmail.com ↗</a>
+<div class="links"><a href="https://www.linkedin.com/in/harshilgupta28/">LinkedIn ↗</a><a href="https://github.com/Harshil-Gupta">GitHub ↗</a><a href="https://scholar.google.com/citations?user=YOvE9DkAAAAJ&amp;hl=en">Google Scholar ↗</a><a href="https://x.com/HarshilG28">X ↗</a><a href="https://drive.google.com/file/d/126G6AYmrLniSrF8OSPeGXxochpVsKKIR/view?usp=sharing">Résumé ↗</a></div>
+<details><summary>Send a message</summary><form class="contact-form" action="https://formspree.io/f/xeqvzjbn" method="POST">
             <div class="form-grid">
               <div class="field">
                 <label for="first-name">First name</label>
@@ -411,34 +101,7 @@
               <button class="button button-primary" type="submit">Send message</button>
             </div>
           </form>
-
-          <div class="contact-links">
-            <a href="https://www.linkedin.com/in/harshilgupta28/" target="_blank" rel="noreferrer">LinkedIn</a>
-            <a href="https://github.com/Harshil-Gupta" target="_blank" rel="noreferrer">GitHub</a>
-            <a href="https://x.com/HarshilG28" target="_blank" rel="noreferrer">X</a>
-            <a href="https://drive.google.com/file/d/1INKg2XO__PhpSbs7H1Zw32vh2TOo-i2_/view" target="_blank" rel="noreferrer">Resume</a>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <footer class="site-footer">
-      <div class="container footer-inner">
-        <div>
-          <p class="footer-name">Harshil Gupta</p>
-          <p class="footer-role">AI &amp; Backend Engineer</p>
-        </div>
-        <div class="footer-links">
-          <a href="https://github.com/Harshil-Gupta" target="_blank" rel="noreferrer">GitHub</a>
-          <a href="https://www.linkedin.com/in/harshilgupta28/" target="_blank" rel="noreferrer">LinkedIn</a>
-          <a href="https://x.com/HarshilG28" target="_blank" rel="noreferrer">X</a>
-        </div>
-      </div>
-      <div class="container footer-meta">
-        <p>© <span id="year"></span> Harshil Gupta</p>
-      </div>
-    </footer>
-
-    <script src="js/main.js"></script>
-  </body>
-</html>
+</details></section>
+</main>
+<footer class="wrap">© Harshil Gupta <a href="#top">Back to top ↑</a></footer>
+</body></html>
