@@ -1,0 +1,140 @@
+import {greetingOnly} from './course.js'
+// A single worker stays warm between short turns. Clips and text are never cached.
+let decoder=null,releaseTimer,activeJob
+function releaseDecoder(){
+ clearTimeout(releaseTimer)
+ decoder?.terminate()
+ decoder=null
+}
+export function cancelTranscript(){
+ activeJob?.cancel()
+}
+export const transcribing=()=>!!activeJob
+export function offerTranscript(panel,blob,field,draft){
+ const box=document.createElement('div')
+ box.className='transcript'
+ if(!window.OfflineAudioContext||!window.WebAssembly||!window.Worker){
+   box.textContent='Transcription is unavailable here. Replay the clip and type your answer.'
+   panel.append(box)
+   return
+ }
+ box.innerHTML='<button type="button" class="choiceMode">Cancel transcription</button>'+
+   '<progress aria-label="Loading speech model" max="100" hidden></progress>'+
+   '<small role="status">Spanish · On this device. First use downloads about 57 MB. Your audio stays here.</small>'
+ panel.append(box)
+ panel.scrollIntoView({block:'nearest'})
+ const meter=box.querySelector('progress'),button=box.querySelector('button'),status=box.querySelector('small')
+ async function start(){
+   if(activeJob){cancelTranscript();return}
+   let timeout
+   const job={cancel:()=>end('Transcription cancelled. You can still replay the recording.')}
+   activeJob=job
+   const current=()=>activeJob===job&&box.isConnected&&field.isConnected
+   function end(message,keep=false){
+     if(activeJob!==job)return
+     clearTimeout(timeout)
+     activeJob=null
+     meter.hidden=true
+     if(keep){
+       decoder.onmessage=decoder.onerror=decoder.onmessageerror=null
+       releaseTimer=setTimeout(releaseDecoder,90000)
+     }else releaseDecoder()
+     status.textContent=message
+     button.textContent='Retry transcription'
+   }
+   const failed=()=>end('Transcription unavailable. Check your connection or type your answer. Your recording is still here.')
+   clearTimeout(releaseTimer)
+   timeout=setTimeout(failed,180000)
+   button.textContent='Cancel transcription'
+   status.textContent='Reading your recording…'
+   try{
+     const context=new OfflineAudioContext(1,1,16000)
+     const audio=await context.decodeAudioData(await blob.arrayBuffer())
+     if(!current()){job.cancel();return}
+     const input=audio.getChannelData(0).subarray(0,16000*11)
+     let voiced=0
+     for(const sample of input)if(Math.abs(sample)>.005)voiced++
+     if(input.length<4000||voiced<160){
+       end('No clear speech detected. Try recording again closer to the microphone.')
+       return
+     }
+     status.textContent=decoder?'Transcribing Spanish…':'Loading Spanish transcription. The first download may take a minute…'
+     decoder??=new Worker('./transcribe-worker.js',{type:'module'})
+     decoder.onerror=decoder.onmessageerror=failed
+     decoder.onmessage=({data})=>{
+       if(!current()){job.cancel();return}
+       if(data.state==='loading'){
+         clearTimeout(timeout)
+         timeout=setTimeout(failed,180000)
+         meter.hidden=false
+         meter.value=data.percent
+         return
+       }
+       if(data.state==='ready'){meter.hidden=true;status.textContent='Transcribing Spanish…';return}
+       if(data.state!=='done'){failed();return}
+       if(!data.text?.trim()){end('No words detected. Replay the clip or try another recording.',true);return}
+       // Short number clips can send Whisper into a loop like 90.000.000.000...
+       // Don't guess a quantity or replace a draft with repeated digit groups.
+       if(/([.,]\d{3})\1{5,}/.test(data.text.slice(0,1000))){
+         end('The transcript kept repeating digits. Replay the clip, record again or type your answer.',true)
+         return
+       }
+       end('',true)
+       const words=data.text.trim().slice(0,1000)
+       function fill(){
+         if(!field.isConnected||!box.isConnected)return
+         const limit=field.maxLength<0?Infinity:field.maxLength
+         const previous=field.value
+         const inserted=words.slice(0,limit)
+         field.value=inserted
+         field.dispatchEvent(new Event('input',{bubbles:true}))
+         if(field.id==='reply'){
+           field.dataset.transcribed='yes'
+           field.addEventListener('input',()=>{delete field.dataset.transcribed},{once:true})
+         }
+         if(previous&&previous!==inserted){
+           button.textContent='Undo replacement'
+           button.onclick=()=>{
+             if(field.value!==inserted)return
+             field.value=previous
+             field.dispatchEvent(new Event('input',{bubbles:true}))
+             status.textContent='Previous answer restored.'
+             button.remove()
+           }
+           field.addEventListener('input',()=>button.remove(),{once:true})
+         }else button.remove()
+         box.querySelector('p')?.remove()
+         status.textContent=words.length>limit?'Answer filled to the character limit. Check the ending.':'Answer filled. Edit it before submitting if needed.'
+         if(field.id==='reply'&&greetingOnly(inserted)){
+           status.textContent='Answer filled. Only a greeting came through. If you said more, replay the clip, edit the text or record again before checking.'
+           field.addEventListener('input',()=>{status.textContent='Review your edited answer before checking.'},{once:true})
+         }
+         field.scrollIntoView({block:'nearest'})
+       }
+       if(field.value===draft){
+         fill()
+         return
+       }
+       // Preserve changes made while recording or decoding.
+       const transcript=document.createElement('p')
+       transcript.lang='es'
+       transcript.textContent=words.slice(0,field.maxLength>0?field.maxLength:1000)
+       box.prepend(transcript)
+       status.textContent='Your edits were kept. Replace them with this recording?'
+       button.textContent='Replace my answer'
+       button.onclick=fill
+     }
+     // Trim quiet edges and leave a short margin on either side of the answer.
+     let first=0,last=input.length-1
+     while(first<last&&Math.abs(input[first])<=.015)first++
+     while(last>first&&Math.abs(input[last])<=.015)last--
+     const spoken=last-first<1600?input:input.subarray(Math.max(0,first-400),last+600)
+     const samples=new Float32Array(spoken.length+4000)
+     samples.set(spoken,1600)
+     decoder.postMessage(samples,[samples.buffer])
+   }catch{failed()}
+ }
+ button.onclick=start
+ start()
+}
+window.addEventListener('pagehide',()=>{cancelTranscript();releaseDecoder()})
