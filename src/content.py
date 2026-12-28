@@ -1,6 +1,6 @@
 github = 'https://github.com/Harshil-Gupta'
 scholar = 'https://scholar.google.com/citations?user=YOvE9DkAAAAJ&hl=en'
-resume = 'https://drive.google.com/file/d/1INKg2XO__PhpSbs7H1Zw32vh2TOo-i2_/view'
+resume = 'https://drive.google.com/file/d/126G6AYmrLniSrF8OSPeGXxochpVsKKIR/view?usp=sharing'
 antara = 'https://antara.harshilgupta.workers.dev/'
 profiles = [('LinkedIn','https://www.linkedin.com/in/harshilgupta28/'),('GitHub',github),('Google Scholar',scholar),('X','https://x.com/HarshilG28'),('Résumé',resume)]
 projects = [
