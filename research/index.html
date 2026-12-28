@@ -17,8 +17,59 @@
 <main id="main" class="wrap reading" tabindex="-1">
         <article><a href="../#projects">← Selected work</a>
         <p class="kicker">02 / Independent · Paused</p><h1>Frontier AI Research</h1>
-        <p class="headline">Does a better score in one environment translate into better decisions elsewhere?</p><p>I study reinforcement learning environments, reward checks and transfer between tasks. The public repository includes evidence reviews, reproducible synthetic experiments and negative results.</p>
-        <p class="stack">Simulation · Verifiable rewards · Evaluation</p><div class="links"><a href="https://github.com/Harshil-Gupta/frontier-ai-research">GitHub ↗</a></div>
-        <h2>Research questions</h2><details><summary><small>01</small>Reward correctness and verifiable rewards</summary><p>Can a verifier give full credit when an agent leaves the wrong state behind?</p><a href="rewards/">Read research plan →</a></details><details><summary><small>02</small>Training environment selection</summary><p>Which practice tasks make the best use of a fixed interaction budget?</p><a href="environments/">Read research plan →</a></details><details><summary><small>03</small>Cross-environment generalization and negative transfer</summary><p>Can an agent improve on its practice task while losing a skill elsewhere?</p><a href="transfer/">Read research plan →</a></details><details><summary><small>04</small>Benchmark and evaluation reliability</summary><p>Would a different set of tasks reverse the ranking of two agents?</p><a href="benchmarks/">Read research plan →</a></details><details><summary><small>05</small>Agent repair and self-improvement</summary><p>Does feedback correct a recurring error or just help an agent retry?</p><a href="repair/">Read research plan →</a></details><div class="links"><a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/main/experiments/README.md">Experiment register ↗</a><a href="https://scholar.google.com/citations?user=YOvE9DkAAAAJ&amp;hl=en">Google Scholar ↗</a></div></article></main>
+        <p class="headline">Does a better score in one environment translate into better decisions elsewhere?</p><div class="links"><a href="https://github.com/Harshil-Gupta/frontier-ai-research">GitHub ↗</a></div>
+        <section id="dashboard" aria-labelledby="journal-heading">
+      <div class="journal-head"><h2 id="journal-heading">Research journal</h2>
+      <small>4 days · 54 records</small></div>
+      <div class="journal-controls" hidden>
+        <div role="group" aria-label="Research days"><button type="button" aria-controls="day-2026-12-29">29 Dec</button><button type="button" aria-controls="day-2026-12-28">28 Dec</button><button type="button" aria-controls="day-2026-12-27">27 Dec</button><button type="button" aria-controls="day-2026-12-26">26 Dec</button></div>
+        <input type="search" aria-label="Search daily summaries" placeholder="Search summaries">
+      </div>
+      <p class="results" role="status"></p>
+      <article class="entry" id="day-2026-12-29">
+          <small><time datetime="2026-12-29">29 Dec 2026</time> · 1 record</small>
+          <h3>How much did the fallback matter?</h3>
+          <div class="finding">In our four-game Gym-V comparison, the entire 0.30-point average advantage came from one case where the usual training game was unavailable.</div>
+          <div class="observations">
+            <div><h4>Evidence and limits</h4><p>A fixed backup chosen after seeing the results tied the adaptive rule. Only one starting model was compared.</p></div>
+            <div><h4>Next question</h4><p>Choose the backup before testing. Compare the rules again only on fresh, cost-matched evidence.</p></div>
+          </div>
+          <div class="links"><a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/research/curriculum-evidence.md">Review evidence ↗</a>
+          <a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/dashboard/2026-12-29.md">Daily record ↗</a></div>
+        </article><article class="entry" id="day-2026-12-28">
+          <small><time datetime="2026-12-28">28 Dec 2026</time> · 29 records</small>
+          <h3>Can starting scores guide training?</h3>
+          <div class="finding">In CAST, choosing the game with the biggest training gain left the agent below its starting performance in 6 of 10 decisions. Choosing the strongest starting game always picked Sokoban.</div>
+          <div class="observations">
+            <div><h4>Evidence and limits</h4><p>The original 20 studies and four supplementary checks leave the benefit unknown. In a separate four-game Gym-V check, the entire 0.30 point edge over fixed Sokoban came from the fallback on one game.</p></div>
+            <div><h4>Next question</h4><p>Reopen C2 when the leader changes across checkpoints on the same menu, every choice has comparable costs including selection, and independent tests remain unseen. The benefit is still unknown.</p></div>
+          </div>
+          <div class="links"><a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/research/curriculum-evidence.md">Review evidence ↗</a>
+          <a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/dashboard/2026-12-28.md">Daily record ↗</a></div>
+        </article><article class="entry" id="day-2026-12-27">
+          <small><time datetime="2026-12-27">27 Dec 2026</time> · 18 records</small>
+          <h3>When does a scoring change alter the winner?</h3>
+          <div class="finding">The retail audit kept the same winner across five complete submissions. A banking scoring revision changed the winner in a three-model group.</div>
+          <div class="observations">
+            <div><h4>Evidence and limits</h4><p>Several banking changes shipped together, so a logging fix alone might explain the change. The web audit also found limits to using one review order for different goals.</p></div>
+            <div><h4>Next question</h4><p>Look for repeat cases where a second check after ordinary review changes a paid acceptance decision. Staff effort alone does not establish demand.</p></div>
+          </div>
+          <div class="links"><a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/reports/decision-memo.md">Review evidence ↗</a>
+          <a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/dashboard/2026-12-27.md">Daily record ↗</a></div>
+        </article><article class="entry" id="day-2026-12-26">
+          <small><time datetime="2026-12-26">26 Dec 2026</time> · 6 records</small>
+          <h3>What can a simple baseline tell us?</h3>
+          <div class="finding">The first sessions assembled 30 papers and checked small synthetic experiments. Repeating the earlier scripts reproduced the key counts and choices.</div>
+          <div class="observations">
+            <div><h4>Evidence and limits</h4><p>These checks establish that the calculations can be repeated. The same examples were available during development, so success on them cannot establish performance on new work.</p></div>
+            <div><h4>Next question</h4><p>Compare simple methods under the same budget before trying adaptive selection. Keep fresh examples separate for confirmation.</p></div>
+          </div>
+          <div class="links"><a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/RESEARCH_PLAN.md">Review evidence ↗</a>
+          <a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/dashboard/2026-12-26.md">Daily record ↗</a></div>
+        </article>
+      <div class="links archive"><a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/main/dashboard/report.md">Full report ↗</a>
+      <a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/main/dashboard/index.html">Dashboard on GitHub ↗</a>
+      <button type="button" hidden data-offline="https://raw.githubusercontent.com/Harshil-Gupta/frontier-ai-research/0ad8a722e8a120956c527b5b35cf08c26eb6bc49/dashboard/index.html">Download offline dashboard &darr;</button></div>
+    </section><h2>Research questions</h2><details><summary><small>01</small>Reward correctness and verifiable rewards</summary><p>Can a verifier give full credit when an agent leaves the wrong state behind?</p><a href="rewards/">Read research plan →</a></details><details><summary><small>02</small>Training environment selection</summary><p>Which practice tasks make the best use of a fixed interaction budget?</p><a href="environments/">Read research plan →</a></details><details><summary><small>03</small>Cross-environment generalization and negative transfer</summary><p>Can an agent improve on its practice task while losing a skill elsewhere?</p><a href="transfer/">Read research plan →</a></details><details><summary><small>04</small>Benchmark and evaluation reliability</summary><p>Would a different set of tasks reverse the ranking of two agents?</p><a href="benchmarks/">Read research plan →</a></details><details><summary><small>05</small>Agent repair and self-improvement</summary><p>Does feedback correct a recurring error or just help an agent retry?</p><a href="repair/">Read research plan →</a></details><div class="links"><a href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/main/experiments/README.md">Experiment register ↗</a><a href="https://scholar.google.com/citations?user=YOvE9DkAAAAJ&amp;hl=en">Google Scholar ↗</a></div></article></main>
 <footer class="wrap">© Harshil Gupta <a href="#top">Back to top ↑</a></footer>
 </body></html>

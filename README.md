@@ -68,3 +68,9 @@ curl.exe -IL https://harshilgupta.si/research-transfer.html
 ```
 
 For a site rollback, revert the release merge on `main` and verify the previous site at the custom domain. Keep the Pages settings, CNAME and DNS intact. The pre-V2 production revision is `b0d99ac`.
+
+## Refresh the research dashboard
+
+The local journal is a reviewed snapshot of daily summaries from the [source dashboard](https://github.com/Harshil-Gupta/frontier-ai-research/blob/main/dashboard/index.html). The offline download fetches that revision from GitHub on demand. The local build never executes the upstream HTML. Search covers daily summaries. Detailed records and the full library stay upstream.
+
+To update, download the source HTML at a specific commit outside the published files, then run `python -B src/journal.py PATH_TO_HTML FULL_COMMIT_SHA`. Review `src/journal.json` for accuracy and publication scope, rebuild with `python -B src/build.py` and run `python -B src/check.py`. Commit the updated snapshot and generated page together.

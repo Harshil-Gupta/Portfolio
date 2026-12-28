@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 from string import Template
 import content as c
+from journal import dashboard
 
 custom = '--domain' in sys.argv or (Path('CNAME').is_file() and Path('CNAME').read_text().strip() == 'harshilgupta.si')
 base = 'https://harshilgupta.si/' if custom else 'https://harshil-gupta.github.io/Portfolio/'
@@ -103,15 +104,15 @@ def project(n, item):
         page(path+'index.html','AURA | Harshil Gupta',question,source('aura'),legacy='aura.html')
     else:
         if route=='research':
-            detail = ('<h2>Research questions</h2>'+topic_index('')+
+            detail = (dashboard()+'<h2>Research questions</h2>'+topic_index('')+
                       '<div class="links">'+links([('Experiment register',c.research_repo+'/blob/main/experiments/README.md'),('Google Scholar',c.scholar)])+'</div>')
         else:
             detail = source(route)
+        intro = '' if route=='research' else f'<p>{role}</p>\n        <p class="stack">{tools}</p>'
         page(path+'index.html',title+' | Harshil Gupta',question,f"""
         <article><a href="../#projects">← Selected work</a>
         <p class="kicker">{n:02} / {status}</p><h1>{title}</h1>
-        <p class="headline">{question}</p><p>{role}</p>
-        <p class="stack">{tools}</p><div class="links">{links(actions)}</div>
+        <p class="headline">{question}</p>{intro}<div class="links">{links(actions)}</div>
         {detail}</article>""")
     return f"""<article class="project {key}">
     <div><small>{n:02} &nbsp; / &nbsp; {status}</small>

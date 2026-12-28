@@ -895,3 +895,133 @@ footer {
     transition: none;
   }
 }
+
+#dashboard {
+  margin: 48px 0 70px;
+  border-top: 1px solid var(--line);
+  padding-top: 30px;
+}
+.journal-head,
+.journal-controls:not([hidden]),
+.journal-controls [role="group"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#dashboard h2 {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 44px);
+}
+.journal-controls {
+  margin: 26px 0 20px;
+}
+.journal-controls [role="group"] {
+  gap: 5px;
+}
+.journal-controls button {
+  padding: 12px 15px;
+  font: 14px var(--mono);
+  border-radius: 6px;
+  border-color: var(--line);
+}
+.journal-controls button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.journal-controls button:hover {
+  border-color: var(--ink);
+}
+.journal-controls input {
+  width: 230px;
+  margin: 0;
+  padding: 11px 14px;
+  font-size: 16px;
+  border-radius: 6px;
+  line-height: 1.3;
+}
+.journal-controls input::placeholder {
+  color: var(--muted);
+}
+.entry {
+  background: #101617;
+  border-left: 2px solid var(--ink);
+  padding: clamp(18px, 3vw, 36px);
+  margin: 16px 0;
+}
+.entry h3 {
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.12;
+  margin: 14px 0;
+}
+.finding {
+  font-size: clamp(18px, 2vw, 21px);
+  line-height: 1.45;
+}
+.observations {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 26px;
+  border-top: 1px solid var(--line);
+  margin-top: 24px;
+  padding-top: 22px;
+}
+.observations h4 {
+  font: 13px var(--mono);
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+.observations p {
+  font-size: 16px;
+  margin: 10px 0 0;
+}
+.entry .links {
+  margin-bottom: 0;
+}
+#dashboard .archive {
+  gap: 14px 26px;
+}
+#dashboard .archive a {
+  font-size: 15px;
+  color: var(--muted);
+}
+#dashboard .archive a:hover {
+  color: var(--ink);
+}
+#dashboard .results:empty {
+  margin: 0;
+}
+@media (max-width: 750px) {
+  .journal-controls input,
+  .journal-controls [role="group"] {
+    width: 100%;
+  }
+  .journal-controls button {
+    flex: 1;
+    font-size: clamp(12px, 3vw, 14px);
+    padding: 13px 2px;
+    white-space: nowrap;
+  }
+  .observations {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  #dashboard {
+    margin: 34px 0 48px;
+  }
+}
+#dashboard [data-offline] {
+  border: none;
+  border-radius: 0;
+  color: var(--ink);
+  padding: 6px 0;
+}
+#dashboard [data-offline][hidden] {
+  display: none;
+}
+#dashboard [data-offline]:hover {
+  text-decoration: underline;
+}

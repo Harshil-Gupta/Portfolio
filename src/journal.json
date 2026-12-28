@@ -1,0 +1,41 @@
+{
+  "revision": "0ad8a722e8a120956c527b5b35cf08c26eb6bc49",
+  "days": [
+    {
+      "day": "2026-12-29",
+      "title": "How much did the fallback matter?",
+      "finding": "In our four-game Gym-V comparison, the entire 0.30-point average advantage came from one case where the usual training game was unavailable.",
+      "limits": "A fixed backup chosen after seeing the results tied the adaptive rule. Only one starting model was compared.",
+      "question": "Choose the backup before testing. Compare the rules again only on fresh, cost-matched evidence.",
+      "source": "research/curriculum-evidence.md",
+      "count": 1
+    },
+    {
+      "day": "2026-12-28",
+      "title": "Can starting scores guide training?",
+      "finding": "In CAST, choosing the game with the biggest training gain left the agent below its starting performance in 6 of 10 decisions. Choosing the strongest starting game always picked Sokoban.",
+      "limits": "The original 20 studies and four supplementary checks leave the benefit unknown. In a separate four-game Gym-V check, the entire 0.30 point edge over fixed Sokoban came from the fallback on one game.",
+      "question": "Reopen C2 when the leader changes across checkpoints on the same menu, every choice has comparable costs including selection, and independent tests remain unseen. The benefit is still unknown.",
+      "source": "research/curriculum-evidence.md",
+      "count": 29
+    },
+    {
+      "day": "2026-12-27",
+      "title": "When does a scoring change alter the winner?",
+      "finding": "The retail audit kept the same winner across five complete submissions. A banking scoring revision changed the winner in a three-model group.",
+      "limits": "Several banking changes shipped together, so a logging fix alone might explain the change. The web audit also found limits to using one review order for different goals.",
+      "question": "Look for repeat cases where a second check after ordinary review changes a paid acceptance decision. Staff effort alone does not establish demand.",
+      "source": "reports/decision-memo.md",
+      "count": 18
+    },
+    {
+      "day": "2026-12-26",
+      "title": "What can a simple baseline tell us?",
+      "finding": "The first sessions assembled 30 papers and checked small synthetic experiments. Repeating the earlier scripts reproduced the key counts and choices.",
+      "limits": "These checks establish that the calculations can be repeated. The same examples were available during development, so success on them cannot establish performance on new work.",
+      "question": "Compare simple methods under the same budget before trying adaptive selection. Keep fresh examples separate for confirmation.",
+      "source": "RESEARCH_PLAN.md",
+      "count": 6
+    }
+  ]
+}

@@ -44,6 +44,13 @@ pages = {r+'index.html':Lint(Path(r+'index.html')) for r in routes}
 assert len(pages) == len(routes)
 for route in routes:
     assert pages[route+'index.html'].url == pages['index.html'].url+route
+journal = json.loads(Path('src/journal.json').read_text('utf8'))
+days = [entry['day'] for entry in journal['days']]
+assert days and days == sorted(set(days), reverse=True)
+for day in days:
+    assert 'day-'+day in pages['research/index.html'].ids
+    assert any(link.path.endswith('/dashboard/'+day+'.md') for link in pages['research/index.html'].links)
+assert journal['revision']+'/dashboard/index.html' in Path('research/index.html').read_text('utf8')
 legacy = {'aura.html':'aura/', **{'research-'+t[0]+'.html':'research/'+t[0]+'/' for t in c.topics}}
 for file, target in legacy.items():
     text = Path(file).read_text('utf8')
