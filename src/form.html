@@ -1,0 +1,24 @@
+<form class="contact-form" action="https://formspree.io/f/xeqvzjbn" method="POST">
+            <div class="form-grid">
+              <div class="field">
+                <label for="first-name">First name</label>
+                <input id="first-name" name="first-name" type="text" autocomplete="given-name" placeholder="Your first name" required />
+              </div>
+              <div class="field">
+                <label for="last-name">Last name (optional)</label>
+                <input id="last-name" name="last-name" type="text" autocomplete="family-name" placeholder="Your last name" />
+              </div>
+              <div class="field full-width">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+              </div>
+              <div class="field full-width">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="5" placeholder="Tell me about the project, role, or problem you want to solve." required></textarea>
+              </div>
+            </div>
+
+            <div class="submit-row">
+              <button class="button button-primary" type="submit">Send message</button>
+            </div>
+          </form>
