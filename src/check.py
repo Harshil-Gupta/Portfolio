@@ -4,6 +4,8 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
 import json
+import posixpath
+import content as c
 import re
 
 class Lint(HTMLParser):
@@ -37,7 +39,15 @@ class Lint(HTMLParser):
         if tag not in ('img','input','link','meta','br','hr'):
             assert self.stack.pop() == tag, (self.getpos(), tag)
 
-pages = {f.name:Lint(f) for f in Path('.').glob('*.html')}
+routes = [''] + [p[-2]+'/' for p in c.projects] + ['research/'+t[0]+'/' for t in c.topics]
+pages = {r+'index.html':Lint(Path(r+'index.html')) for r in routes}
+assert len(pages) == len(routes)
+for route in routes:
+    assert pages[route+'index.html'].url == pages['index.html'].url+route
+legacy = {'aura.html':'aura/', **{'research-'+t[0]+'.html':'research/'+t[0]+'/' for t in c.topics}}
+for file, target in legacy.items():
+    text = Path(file).read_text('utf8')
+    assert f'href="{target}"' in text and f'url={target}' in text and 'location.hash' in text
 urls = [n.text for n in ElementTree.parse('sitemap.xml').findall('.//{*}loc')]
 assert sorted(urls) == sorted(page.url for page in pages.values())
 count = 0
@@ -48,12 +58,14 @@ for file, page in pages.items():
             assert link.scheme == 'mailto' or (link.scheme == 'https' and link.hostname)
             external.add(link.geturl())
             continue
-        target = link.path or file
+        relative = link.path + ('index.html' if link.path.endswith('/') else '')
+        target = posixpath.normpath(posixpath.join(posixpath.dirname(file), relative)) if relative else file
+        assert not target.startswith('../'), (file,link)
         assert not link.path.startswith('/') and Path(target).is_file(), (file, link)
         if link.fragment:
             assert link.fragment in pages[target].ids, (file, link)
         count += 1
-for font in re.findall(r'url\\((.*?)\\)', Path('css/v2.css').read_text('utf8')):
+for font in re.findall(r'url\((.*?)\)', Path('css/v2.css').read_text('utf8')):
     assert (Path('css') / font.strip('"')).is_file()
 ElementTree.parse('images/loop.svg')
 print(f'{len(pages)} pages, {count} internal references checked, {len(external)} absolute URLs parsed')

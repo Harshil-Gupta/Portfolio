@@ -3,22 +3,25 @@ scholar = 'https://scholar.google.com/citations?user=YOvE9DkAAAAJ&hl=en'
 resume = 'https://drive.google.com/file/d/126G6AYmrLniSrF8OSPeGXxochpVsKKIR/view?usp=sharing'
 antara = 'https://antara.harshilgupta.workers.dev/'
 profiles = [('LinkedIn','https://www.linkedin.com/in/harshilgupta28/'),('GitHub',github),('Google Scholar',scholar),('X','https://x.com/HarshilG28'),('Résumé',resume)]
+# Set to a public URL once the research repository is available to readers.
+research_repo = github+'/frontier-ai-research'
+research_repo_public = False
 projects = [
  ('AURA','Production · Salesforce','When checkout slows down, how can an engineer tell which change caused it?',
  'I helped split one troubleshooting agent into parallel investigations. A reconciler traces claims to tool calls and withholds low-confidence answers. I built a Neo4j graph covering roughly 300 infrastructure node types and automated weekly feedback reporting, saving 4–6 hours per week.',
- 'TypeScript · Mastra · MCP · Neo4j','aura',[('Case study','aura.html'),('Team talk','https://www.youtube.com/watch?v=k4b3m1pFbUM')]),
+ 'TypeScript · Mastra · MCP · Neo4j','aura','aura',[('Team talk','https://www.youtube.com/watch?v=k4b3m1pFbUM')]),
  ('Frontier AI Research','Independent · Ongoing','Does a better score in one environment translate into better decisions elsewhere?',
  'I study reinforcement learning environments, reward checks and transfer between tasks. My research plans pair reproducible baselines with explicit tests for regressions. Negative results belong in the record, too. Public experiments are coming soon.',
- 'Simulation · Verifiable rewards · Evaluation','transfer',[('Research index','#research')]),
+ 'Simulation · Verifiable rewards · Evaluation','transfer','research',[]),
  ('Hisaab AI','Prototype','How can a spoken instruction become a business transaction the owner can check?',
  'I built a voice-first agent that turns speech into a structured action plan. The owner approves the action before execution. A deterministic check reconciles the resulting records with the plan. The documented evaluation suite uses mocks, so it cannot establish live transaction reliability.',
- 'Voice input · Action planning · Mock evaluations','voice',[]),
- ('Prove It','Prototype','What would it take to substantiate a financial claim?',
- 'I built an agent that links claims to public blockchain records and market evidence. It keeps the source alongside each finding. A transfer can establish that funds moved, while the identity behind an address or the intent of a transfer may remain unknown.',
- 'Blockchain data · Market data · Evidence tracing','proof',[]),
+ 'Next.js · PostgreSQL · Sarvam','voice','hisaab-ai',[('GitHub',github+'/Hisaab-AI')]),
+ ('Prove It','Prototype','Did a Solana token actually reach the price someone claimed on X?',
+ 'I built a fact-checking agent that compares a price claim with observed swaps and finalized Solana transactions. Each verdict links to the trades behind it and explains where the search stopped.',
+ 'TypeScript · Solana · CoinGecko','proof','prove-it',[('Live demo','https://harshil-gupta.github.io/prove-it-solana/'),('GitHub',github+'/prove-it-solana')]),
  ('Antara','Personal project','Can you name a song from its opening seconds?',
  'I designed a mobile guessing game around one guess and three progressively longer audio clues. The Android version supports offline play. On the web, a daily puzzle gives everyone the same challenge.',
- 'Android · Web · Audio playback','music',[('Daily puzzle',antara+'daily-puzzle.html'),('Website',antara),('Android','https://play.google.com/store/apps/details?id=com.antara.app')])
+ 'Android · Web · Audio playback','music','antara',[('Daily puzzle',antara+'daily-puzzle.html'),('Website',antara),('Android','https://play.google.com/store/apps/details?id=com.antara.app')])
 ]
 topics = [
  ('rewards','Reward correctness and verifiable rewards','Can a verifier give full credit when an agent leaves the wrong state behind?',

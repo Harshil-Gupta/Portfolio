@@ -837,3 +837,61 @@ footer {
     }
   }
 }
+.project h3 a span {
+  color: var(--ink);
+  font-size: 0.56em;
+  vertical-align: top;
+  display: inline-block;
+  transition: transform 0.22s;
+}
+.project h3 a:is(:hover, :focus-visible) span {
+  transform: translate(3px, -3px);
+}
+.research-links {
+  margin-bottom: 28px;
+}
+.ledger dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+  margin-bottom: 0;
+}
+.ledger dd {
+  text-align: right;
+  font-family: var(--mono);
+  margin: 0;
+}
+.ledger :is(dt, dd):last-of-type {
+  color: var(--ink);
+  padding-top: 15px;
+  border-top: 1px solid var(--line);
+}
+.reading .screens {
+  display: flex;
+  justify-content: center;
+  gap: 6%;
+  background: #241717;
+}
+.screens img {
+  width: 40%;
+  height: auto;
+  align-self: start;
+  border-radius: 6% / 3%;
+}
+.evidence img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: 20px;
+}
+.reading .kicker {
+  margin-top: 42px;
+}
+.reading .links:empty {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .project h3 a span {
+    transition: none;
+  }
+}

@@ -4,7 +4,7 @@ Static portfolio for [GitHub Pages](https://harshil-gupta.github.io/Portfolio/).
 
 ## Preview
 
-Open `index.html` or run the following in the repository root with Python 3.10 or newer.
+For clean URLs, run the following in the repository root with Python 3.10 or newer.
 
 ```sh
 python -B src/build.py
@@ -21,8 +21,8 @@ Review [desktop](review/desktop.jpg), [tablet](review/tablet.jpg), [mobile](revi
 Instrument Sans and IBM Plex Mono are served locally with their licenses in `fonts/`. Graphite, warm white and cyan are defined in `css/v2.css`. The monogram and the 90-strand SVG are original. Selecting a graph node changes the synthetic incident step. Native scroll timelines reveal numbered projects and career entries. Reduced motion turns off animation, smooth scrolling and rotation. Browsers without scroll timelines show static content. The research, expertise and contact disclosures use native HTML.
 
 - Edit `src/layout.html` for navigation, metadata and the footer. Edit `src/home.html`, `src/form.html` and `src/aura.html` for the page bodies. Keep the Formspree endpoint and existing anchor IDs stable.
-- Add a tuple to `projects` in `src/content.py` with title, status, question, personal contribution, tools, visual key and a list of (label, URL) pairs. Add its visual in `visual()` in `src/build.py`. Include intrinsic dimensions, alt text and lazy loading for screenshots. An empty list shows a forthcoming state.
-- Add a tuple to `topics` with a stable lowercase slug, title, question, proposed method, illustrative calculation and limitation. The generator builds the index, `research-SLUG.html` and sitemap. For published work, adapt `topic()` to include verified results and public artifact URLs in place of the forthcoming text. Keep synthetic examples labeled. Never add private notes, holdouts, unpublished measurements or internal assets to the repository.
+- Add a tuple to `projects` in `src/content.py` with title, status, question, personal contribution, tools, visual key, route slug and a list of (label, URL) pairs. Add its visual in `visual()` in `src/build.py`. Include intrinsic dimensions, alt text and lazy loading for screenshots. Create `src/SLUG.html` for the project body. The title and case study link open `/SLUG/`. Public demo and source links are separate.
+- Add a tuple to `topics` with a stable lowercase slug, title, question, proposed method, illustrative calculation and limitation. The generator builds `/research/`, `/research/SLUG/`, legacy HTML redirects and the sitemap. For published work, adapt `topic()` to include verified results and public artifact URLs in place of the forthcoming text. Keep synthetic examples labeled. Never add private notes, holdouts, unpublished measurements or internal assets to the repository.
 - Content fields are trusted source text. HTML-escape special characters in copy. Rebuild and commit generated HTML, SVG and sitemap with their sources. Remove obsolete generated pages only after arranging replacements for their URLs. Update the social preview in `images/portfolio-social.jpg` if the hero changes.
 
 ## Checks
@@ -39,7 +39,7 @@ git diff --check
 
 Local Chrome review covered 320–2560 CSS pixels, reduced motion, touch emulation, keyboard activation, native form validation, script-disabled rendering, all graph nodes, navigation and disclosures. A 120-frame desktop scroll sample showed about 0.005 layout shift and no frame gap over 34 ms. This is a local sample. The remote Antara screenshots require network access and have a fallback. No message was sent.
 
-Before release run Lighthouse against the HTTP preview in Chrome DevTools on mobile and desktop. Record actual performance, accessibility and SEO scores. Check the résumé download and viewer signed out, Antara screens and demo, Play Store, YouTube, Scholar, LinkedIn, X, Udacity, Roblox and Formspree delivery with permission. Network restrictions prevented full live checks. Confirm prototype details and any public links for Hisaab AI and Prove It. The research articles are proposed methods with invented arithmetic examples and no empirical claims.
+Before release run Lighthouse against the HTTP preview in Chrome DevTools on mobile and desktop. Record actual performance, accessibility and SEO scores. Check the résumé download and viewer signed out, Antara screens and demo, Play Store, YouTube, Scholar, LinkedIn, X, Udacity, Roblox and Formspree delivery with permission. Network restrictions prevented full live checks. Hisaab AI and Prove It link to their public repositories. The frontier-ai-research repository is private. Set `research_repo_public` to `True` in `src/content.py` only once a public link is available. The research articles are proposed methods with invented arithmetic examples and no empirical claims.
 
 ## GitHub Pages and harshilgupta.si
 

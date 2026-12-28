@@ -15,23 +15,33 @@ def source(name):
     return Path('src', name+'.html').read_text('utf-8-sig')
 
 def save(name, text):
+    Path(name).parent.mkdir(parents=True, exist_ok=True)
     Path(name).write_text(text.rstrip()+'\n', encoding='utf8', newline='\n')
 
 def links(items):
     return ''.join(f'<a href="{escape(url)}">{label} ↗</a>' for label,url in items)
 
-def page(file, title, description, body):
+def page(file, title, description, body, legacy=None):
     home = file == 'index.html'
-    url = base if home else base+file
+    url = base+file.removesuffix('index.html')
+    root = '/'.join(['..']*file.count('/')) or '.'
     urls.append(url)
-    image = base+'images/'+('aura-talk-thumbnail.jpg' if file=='aura.html' else 'portfolio-social.jpg')
+    image = base+'images/'+('aura-talk-thumbnail.jpg' if file=='aura/index.html' else 'portfolio-social.jpg')
     person = {'@type':'Person','name':'Harshil Gupta','url':base,'jobTitle':'AI Engineer',
               'worksFor':{'@type':'Organization','name':'Salesforce'},'sameAs':[u for _,u in c.profiles[:-1]]}
     schema = person if home else {'@type':'Article','headline':title,'mainEntityOfPage':url,'author':person}
     schema.update({'@context':'https://schema.org','image':image})
     save(file, Template(source('layout')).substitute(title=escape(title),description=escape(description),
         url=url,kind='website' if home else 'article',image=image, schema=json.dumps(schema),
-        home='' if home else 'index.html',style='' if home else 'reading',body=body))
+        root=root,home='' if home else root+'/',style='' if home else 'reading',body=body))
+    if legacy:
+        target = file.removesuffix('index.html')
+        save(legacy, f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>{escape(title)}</title>
+<link rel="canonical" href="{url}">
+<script>location.replace("{target}" + location.search + location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url={target}"></noscript></head>
+<body><a href="{target}">{escape(title)}</a></body></html>''')
 
 def knot():
     # Each strand follows the same closed path with a rotating offset.
@@ -77,26 +87,53 @@ def visual(key):
         raise ValueError(key)
     return f'<svg viewBox="0 0 520 320" aria-hidden="true"><g>{art}</g></svg><figcaption>{label}</figcaption>'
 
+def research_link():
+    if c.research_repo_public:
+        return links([('Research on GitHub',c.research_repo)])
+    return '<span>Public repository coming soon</span>'
+
+def topic_index(prefix):
+    return ''.join(f'<details><summary><small>{n:02}</small>{title}</summary>'
+                   f'<p>{question}</p><a href="{prefix}{slug}/">Read research plan →</a></details>'
+                   for n,(slug,title,question,*_) in enumerate(c.topics,1))
+
 def project(n, item):
-    title,status,question,role,tools,key,actions=item
+    title,status,question,role,tools,key,route,actions=item
+    path = route+'/'
+    label = 'Research index' if route=='research' else 'Case study'
+    if route=='aura':
+        page(path+'index.html','AURA | Harshil Gupta',question,source('aura'),legacy='aura.html')
+    else:
+        if route=='research':
+            detail = ('<h2>Research questions</h2>'+topic_index('')+
+                      '<div class="links">'+research_link()+links([('Google Scholar',c.scholar)])+'</div>')
+        else:
+            detail = source(route)
+        page(path+'index.html',title+' | Harshil Gupta',question,f"""
+        <article><a href="../#projects">← Selected work</a>
+        <p class="kicker">{n:02} / {status}</p><h1>{title}</h1>
+        <p class="headline">{question}</p><p>{role}</p>
+        <p class="stack">{tools}</p><div class="links">{links(actions)}</div>
+        {detail}</article>""")
     return f"""<article class="project {key}">
-    <div><small>{n:02} &nbsp; / &nbsp; {status}</small><h3>{title}</h3>
+    <div><small>{n:02} &nbsp; / &nbsp; {status}</small>
+    <h3><a href="{path}">{title} <span aria-hidden="true">↗</span></a></h3>
     <p class="lead">{question}</p><p>{role}</p><p class="stack">{tools}</p>
-    <div class="links">{links(actions) or 'Public links coming soon'}</div></div>
+    <div class="links">{links([(label,path),*actions])}</div></div>
     <figure>{visual(key)}</figure></article>"""
 
 def topic(n, item):
     slug,title,question,method,example,limits=item
-    file='research-'+slug+'.html'
-    page(file,title+' | Harshil Gupta',question,f"""
-    <article><a href="index.html#research">← Research laboratory</a>
+    page('research/'+slug+'/index.html',title+' | Harshil Gupta',question,f"""
+    <article><a href="../">← Research laboratory</a>
     <p class="kicker">Research plan {n:02} / Ongoing</p><h1>{title}</h1>
     <p class="headline">{question}</p><h2>Proposed method and baseline</h2><p>{method}</p>
     <h2>Worked example</h2><small>Illustrative numbers only</small><p>{example}</p>
-    <h2>Results and evidence</h2><p>Results, code and reproducible artifacts are coming soon. The example above illustrates the calculation using synthetic counts.</p>
+    <h2>Results and evidence</h2><p>The calculation uses synthetic counts. Results and reproducible artifacts are coming soon.</p>
     <h2>Limitations and open questions</h2><p>{limits}</p>
-    <div class="links">{links([('Google Scholar',c.scholar),('All topics','index.html#research')])}</div></article>""")
-    return f'<details><summary><small>{n:02}</small>{title}</summary><p>{question}</p>{links([("Read research plan",file)])}</details>'
+    <div class="links">{links([('Google Scholar',c.scholar),('All topics','../')])}{research_link()}</div></article>""",
+    legacy='research-'+slug+'.html')
+
 
 def job(item):
     date,name,role,text=item
@@ -113,7 +150,7 @@ body = Template(source('home')).substitute(
     count=f'{len(c.projects):02}',fallback=''.join(f'<li>{trace}</li>' for _,trace in nodes),
     nodes=''.join(f'<button type="button" data-trace="{trace}" aria-pressed="{str(i==0).lower()}">{name}</button>' for i,(name,trace) in enumerate(nodes)),
     projects=''.join(project(i,p) for i,p in enumerate(c.projects,1)),
-    topics=''.join(topic(i,t) for i,t in enumerate(c.topics,1)),
+    topics=topic_index('research/'), research_link=research_link(),
     jobs=''.join(map(job,c.jobs)),
     skills=''.join(f'<details><summary>{name}</summary><p>{text}</p></details>' for name,text in c.skills),
     code=links([('Legacy Vault',c.github+'/consolidated-platform'),('EcoEquity',c.github+'/EcoEquity')]),
@@ -121,6 +158,7 @@ body = Template(source('home')).substitute(
     paper=links([('EEG-based emotion recognition',c.github+'/EmotionRecognition/blob/main/Springer%20Journal%20Paper.pdf'),('Google Scholar',c.scholar)]),
     profiles=links(c.profiles), form=source('form'))
 page('index.html','Harshil Gupta | AI Engineer & Independent Researcher','AI agents at Salesforce and independent research on evaluation, reinforcement learning environments and verifiable rewards.',body)
-page('aura.html','AURA | Harshil Gupta','How we investigate Kubernetes incidents at Salesforce and decide when to withhold an answer.',source('aura'))
+for i,t in enumerate(c.topics,1):
+    topic(i,t)
 save('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
      ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls)+'</urlset>')
