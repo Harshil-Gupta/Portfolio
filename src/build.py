@@ -91,7 +91,11 @@ def project(n, item):
                       '<div class="links">'+links([('Experiment register',c.research_repo+'/blob/main/experiments/README.md'),('Google Scholar',c.scholar)])+'</div>')
         else:
             detail = source(route)
-        intro = '' if route=='research' else f'<p>{role}</p>\n        <p class="stack">{tools}</p>'
+        intro = ('<p>In a booking simulation, a timeout sometimes hid a successful reservation. '
+                 'Across 100 random seeds, the agent learned to check before retrying only when '
+                 'the simulator allowed that hidden success and the reward required exactly one booking. '
+                 'This was a one-step decision experiment. Whether the result carries over to language agents remains open.</p>'
+                 if route=='research' else f'<p>{role}</p>\n        <p class="stack">{tools}</p>')
         page(path+'index.html',title+' | Harshil Gupta',question,f"""
         <article><a href="../#projects">← Selected work</a>
         <p class="kicker">{n:02} / {status}</p><h1>{title}</h1>
@@ -140,7 +144,7 @@ body = Template(source('home')).substitute(
     skills=''.join(f'<details><summary>{name}</summary><p>{text}</p></details>' for name,text in c.skills),
     code=links([('Legacy Vault',c.github+'/consolidated-platform'),('EcoEquity',c.github+'/EcoEquity')]),
     games=links([('Midnight · Lost &amp; Found','https://www.roblox.com/games/120857196982614/Midnight-Lost-Found'),('Shaadi Shift','https://www.roblox.com/games/82749769294199/Shaadi-Shift-Indian-Wedding-Game')]),
-    paper=links([('EEG-based emotion recognition',c.github+'/EmotionRecognition/blob/main/Springer%20Journal%20Paper.pdf'),('Google Scholar',c.scholar)]),
+    paper=links([('Read the paper (PDF)',c.github+'/EmotionRecognition/blob/main/Springer%20Journal%20Paper.pdf'),('Google Scholar',c.scholar)]),
     credentials=seo.credentials_html(), profiles=links(c.profiles), form=source('form'))
 page('index.html','Harshil Gupta | AI Engineer & Independent Researcher','AI agents at Salesforce and independent research on evaluation, reinforcement learning environments and verifiable rewards.',body)
 for i,t in enumerate(c.topics,1):

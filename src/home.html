@@ -1,29 +1,34 @@
 <section id="home">
 <div class="intro">
- <div class="kicker">AI engineer &amp; researcher</div>
+ <div class="kicker">AI engineer &amp; independent researcher</div>
  <h1>Harshil Gupta<b aria-hidden="true">.</b></h1>
- <p>I build AI agents at <strong>Salesforce</strong> to help engineers investigate incidents. My <a href="#research">research</a> explores how to tell whether agents learn from feedback.</p>
+ <p>At <strong>Salesforce</strong>, I build AI agents that help on-call engineers find the cause of an incident. My <a href="#research">independent research</a> asks when an agent’s score can go up while its decisions get worse.</p>
  <div class="actions"><a class="button primary" href="#projects">View work <span aria-hidden="true">↓</span></a><a class="resume" href="$download">Download résumé <span aria-hidden="true">↗</span></a></div>
 </div>
 <img class="workstation" src="images/loop.svg" width="600" height="468" alt="" fetchpriority="high">
 </section>
 <section id="projects"><div class="heading"><h2>Selected work</h2><small>01 &ndash; $count</small></div>
 $projects
-<div id="code" class="links">More projects <a href="recover/">Recover · Freight billing ↗</a>$code</div>
+<div id="code" class="links">More projects <a href="habla/">Habla · Spanish practice ↗</a><a href="recover/">Recover · Freight billing ↗</a>$code</div>
 <div id="roblox" class="links">Roblox games $games</div>
 </section>
 <section id="research"><small>Independent research</small>
 <h2>How do we measure what an agent learns?</h2>
 <div class="links research-links"><a href="research/#dashboard">Open research journal →</a>$research_link</div>
 $topics
-<div class="links">Earlier work $paper</div></section>
-<section id="experience"><h2>Experience</h2>$jobs</section>
+<article class="job"><small>Earlier research</small><div><h3>Emotion recognition from EEG signals</h3>
+<p>My coauthors and I combined a 1D convolutional network with a gated recurrent unit to classify arousal and valence from EEG recordings in the DEAP dataset.</p>
+<div class="links">$paper</div></div></article></section>
+<section id="experience"><h2>Experience</h2>$jobs
+<article class="job"><small>Aug 2019 — May 2023</small><div><h3>Netaji Subhas University of Technology</h3>
+<strong>B.Tech. in Instrumentation and Control · Delhi</strong><p>Minor in AI and Robotics · GPA 8.2/10</p></div></article></section>
 <section id="skills"><h2>Technical expertise</h2>$skills
 <div id="highlights"><h3>Certifications &amp; awards</h3>
 <div class="credentials">$credentials</div>
-<p>GCP AI Skills Hackathon winner · <a href="https://www.udacity.com/certificate/e/9ff87d14-8177-11ef-8976-37b10c30d375">Udacity Full Stack Developer ↗</a></p></div></section>
-<section id="about"><h2>About me</h2><p>At NatWest, I learned to trace a record from a Kafka stream all the way to storage.</p><p>At Salesforce, I trace an agent’s answers back to its tool calls. One question from building AURA now guides my independent research. When we reward a good answer, what exactly are we teaching the agent?</p></section>
+<p>GCP AI Skills Hackathon winner · <a href="https://www.udacity.com/certificate/e/9ff87d14-8177-11ef-8976-37b10c30d375">Udacity Full Stack Web Developer Nanodegree ↗</a></p></div></section>
+<section id="about"><h2>About me</h2><p>At NatWest, I could trace a missing record from a Kafka stream to a file in S3. I wanted that same visibility when I started building AI agents.</p><p>An agent can name the right cause of an outage for the wrong reason. That’s why I built checks in AURA that let engineers follow a claim back to the tool call behind it. It’s also why I study what our tests actually reward.</p></section>
 <section id="contact"><h2>Get in touch</h2>
+<p>Working on agent evaluation, incident response or simulation environments? I’d love to hear about a failure you’re trying to reproduce.</p>
 <a class="mail" href="mailto:work.harshilgupta@gmail.com">work.harshilgupta@gmail.com ↗</a>
 <div class="links">$profiles</div>
 <details><summary>Send a message</summary>$form</details></section>

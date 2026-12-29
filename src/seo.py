@@ -13,7 +13,7 @@ summaries = {
     'index.html': ('Harshil Gupta | AI Engineer at Salesforce & AI Researcher',
         'Harshil Gupta builds AI agents at Salesforce. Explore his work on incident investigation, agent evaluation and reinforcement learning environments.'),
     'aura/index.html': ('AURA – AI Incident Investigation at Salesforce | Harshil Gupta',
-        'How Harshil Gupta helped build AURA, a multi-agent system that checks Kubernetes incidents against traces, a Neo4j knowledge graph and confidence rules.'),
+        'How Harshil Gupta built the infrastructure graph and evaluation checks for AURA, a Salesforce incident investigation system that reduced on-call time by 43%.'),
     'research/index.html': ('AI Agent Research & Evaluation Journal | Harshil Gupta',
         'Read Harshil Gupta’s independent research on verifiable rewards, agent repair and negative transfer. Browse daily findings, limitations and source documents.'),
     'prove-it/index.html': ('Prove It – Solana Price Claim Verification | Harshil Gupta',
@@ -34,6 +34,7 @@ def structured_data(base, url, title, description, image):
     person = {'@type':'Person','@id':base+'#harshil-gupta','name':'Harshil Gupta',
               'url':base,'jobTitle':'AI Engineer',
               'worksFor':{'@type':'Organization','name':'Salesforce','url':'https://www.salesforce.com/'},
+              'alumniOf':{'@type':'CollegeOrUniversity','name':'Netaji Subhas University of Technology'},
               'sameAs':[link for name,link in c.profiles if name!='Résumé'],
               'knowsAbout':['AI agents','Agent evaluation','Reinforcement learning','Distributed systems']}
     author = {'@id':person['@id']}

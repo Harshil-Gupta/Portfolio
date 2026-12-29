@@ -13,19 +13,19 @@ research_sources = {
 }
 projects = [
  ('AURA','Production · Salesforce','When checkout slows down, how can an engineer tell which change caused it?',
- 'I helped build an agent that investigates Kubernetes incidents in parallel. I mapped roughly 300 infrastructure node types in Neo4j and automated a weekly report that took 4–6 hours.',
+ 'AURA helps 10+ Salesforce teams investigate Kubernetes incidents and has reduced on-call time by 43%. I built the infrastructure graph and the LLM judges that challenge each proposed cause against the evidence.',
  'TypeScript · Mastra · MCP · Neo4j','aura','aura',[('Team talk','https://www.youtube.com/watch?v=k4b3m1pFbUM')]),
  ('Frontier AI Research','Independent · Paused','Does a better score in one environment translate into better decisions elsewhere?',
- 'I test whether agents carry skills from one task to another. The research journal includes synthetic experiments, reward checks and negative results.',
- 'Simulation · Verifiable rewards · Evaluation','transfer','research',[('GitHub',research_repo)]),
+ 'If a booking request times out, should an agent try again? In my simulation, rewarding any booking encouraged retries that could double-book a slot. I published the code and the conditions that changed the result.',
+ 'Simulation · Verifiable rewards · Evaluation','transfer','research',[('Booking experiment',research_repo+'/blob/main/experiments/transfer-results.md'),('GitHub',research_repo)]),
  ('Hisaab AI','Prototype','How can a spoken instruction become a business transaction the owner can check?',
- 'I built a prototype that turns a shopkeeper’s spoken order into ledger entries. The owner approves the plan, then a check compares it with the saved records. Tests use simulated transactions.',
+ 'I built a voice agent for Indian shop owners. A single spoken order becomes a plan the owner can approve before the ledger changes. All 298 mock evaluation cases passed, including checks for duplicate payments.',
  'Next.js · PostgreSQL · Sarvam','voice','hisaab-ai',[('GitHub',github+'/Hisaab-AI')]),
  ('Prove It','Prototype','Did a Solana token actually reach the price someone claimed on X?',
- 'I built a tool that checks token price claims against swaps and finalized Solana transactions. Each verdict links to the trades and explains where the search stopped.',
+ 'I built an agent that checks price claims on X against Solana trades. A receipt can show that a token traded at a given price. It can’t prove the person who posted the claim made that trade.',
  'TypeScript · Solana · CoinGecko','proof','prove-it',[('Live demo','https://harshilgupta.si/prove-it-solana/'),('GitHub',github+'/prove-it-solana')]),
  ('Antara','Personal project','Can you name a song from its opening seconds?',
- 'I designed a mobile guessing game around one guess and three progressively longer audio clues. The Android app streams previews and keeps progress on the device. On the web, a daily puzzle gives everyone the same challenge.',
+ 'I designed a music game with three increasingly long audio clues and one guess. Players can go offline on Android, compare answers to a daily web puzzle or join friends in a live round.',
  'Android · Web · Audio playback','music','antara',[('Daily puzzle',antara+'daily-puzzle.html'),('Website',antara),('Play with friends',antara+'party')])
 ]
 topics = [
@@ -51,13 +51,14 @@ topics = [
  'A second attempt adds compute. How much of the gain remains on new tasks with a matched budget?')
 ]
 jobs = [
- ('Dec 2025 — Present','Salesforce','AI Engineer / Senior Software Engineer · Bangalore','I build multi-agent incident investigation systems, evaluate the evidence behind answers and test safeguards for write operations and prompt injection. I replaced a weekly manual report with a dashboard using stratified feedback samples.'),
- ('Dec 2026 · Paused','Independent research','AI researcher','I explore agent learning in simulated environments, with a focus on verifiable feedback and negative transfer.'),
- ('2023 — 2025','NatWest Group','Senior Software Engineer / Software Engineer','I migrated Oracle data to S3 with Airflow and tuned EMR, cutting storage costs by up to 25% and compute costs by nearly 40%. I built Kafka-to-Parquet pipelines and onboarded 5+ data products with quality checks.'),
- ('Jun — Aug 2022','Royal Bank of Scotland','Machine Learning and Operations Intern · Gurugram','I helped build an MLOps framework for a customer conversation intelligence model, wrote monitoring scripts and gathered labels for validation.')]
+ ('Dec 2025 — Present','Salesforce','AI Engineer / Senior Software Engineer · Bengaluru','I helped split a single troubleshooting agent into parallel investigations. I built a graph covering roughly 300 infrastructure node types and automated weekly feedback reports, saving 4–6 hours a week.'),
+ ('Dec 2026 · Paused','Independent research','AI researcher','I study how the choice of training environment affects agent behavior. In a four-game comparison, one fallback choice accounted for the entire apparent advantage. The comparison left the broader question open.'),
+ ('Jul 2023 — Nov 2025','NatWest Group','Software Engineer → Senior Software Engineer · Gurugram','I built AWS infrastructure that processed 1 TB a day. CloudWatch monitoring cut incident response time for Kafka pipelines by 65%. I also migrated Oracle data to S3 and tuned EMR, cutting storage costs by up to 25% and compute costs by nearly 40%. I was promoted in April 2025.'),
+ ('Jun — Aug 2022','Royal Bank of Scotland','Machine Learning and Operations Intern · Gurugram','I contributed deployment pipelines and monitoring scripts for a model that analyzed customer conversations. I also gathered labeled examples for validation.'),
+ ('Contract · Remote','Alignerr','AI Evaluator / Trainer','I reviewed model responses for factual accuracy, tested generated code for correctness and checked whether agents used tools as the task required. I also labeled examples for training.')]
 skills = [
- ('AI and agent engineering','Mastra, MCP, retrieval, agent orchestration, knowledge graphs'),
- ('ML research and evaluation','Python, simulation environments, verifiable rewards, feedback sampling, prompt-injection testing'),
- ('Backend and distributed systems','TypeScript, Python, FastAPI, REST, GraphQL, Kafka, PostgreSQL, Neo4j'),
- ('Data and cloud infrastructure','AWS, GCP, EMR, S3, Airflow, SQL, Parquet, AWS Deequ'),
- ('Developer tools and reliability','Docker, Kubernetes, Terraform, monitoring, feature flags, runtime kill switches')]
+ ('AI and agent engineering','TypeScript, Mastra, MCP, retrieval-augmented generation, Neo4j, Amazon Neptune'),
+ ('ML research and evaluation','Python, TensorFlow, simulation environments, verifiable rewards, tool-use evaluation, stratified feedback sampling'),
+ ('Backend and distributed systems','Java, Go, FastAPI, REST, GraphQL, Kafka, PostgreSQL'),
+ ('Data and cloud infrastructure','AWS, GCP, Spark, EMR, S3, Glue, Airflow, SQL, Parquet, AWS Deequ'),
+ ('Developer tools and reliability','Docker, Kubernetes, Terraform, CloudWatch, Prometheus, Argus, prompt-injection testing')]
