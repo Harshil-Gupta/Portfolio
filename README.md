@@ -18,7 +18,9 @@ Review [desktop](review/desktop.jpg), [tablet](review/tablet.jpg), [mobile](revi
 
 ## Design and content
 
-Instrument Sans and IBM Plex Mono are served locally with their licenses in `fonts/`. Graphite, warm white and cyan are defined in `css/v2.css`. The monogram and the 90-strand SVG are original. Selecting a graph node changes the synthetic incident step. Native scroll timelines reveal numbered projects and career entries. Reduced motion turns off animation, smooth scrolling and rotation. Browsers without scroll timelines show static content. The research, expertise and contact disclosures use native HTML.
+Newsreader sets the headings, Instrument Sans sets body copy and IBM Plex Mono labels the index. All three are hosted with their licenses in `fonts/`. The Latin Newsreader variable font comes from `@fontsource-variable/newsreader` 6.0.2. The first rule in `css/v2.css` defines the paper, ink and rust palette, type scale, spacing and page margins.
+
+The desktop computer in `images/loop.svg` is drawn by `src/illustration.py` at build time. The AURA entry contains the four-step incident walkthrough, with all steps visible when scripting is unavailable. Interaction uses short color transitions only when motion is allowed. Native disclosures handle research, expertise and contact.
 
 - Edit `src/layout.html` for navigation, metadata and the footer. Edit `src/home.html`, `src/form.html` and `src/aura.html` for the page bodies. Keep the Formspree endpoint and existing anchor IDs stable.
 - Add a tuple to `projects` in `src/content.py` with title, status, question, personal contribution, tools, visual key, route slug and a list of (label, URL) pairs. Add its visual in `visual()` in `src/build.py`. Include intrinsic dimensions, alt text and lazy loading for screenshots. Create `src/SLUG.html` for the project body. The title and case study link open `/SLUG/`. Public demo and source links are separate.
@@ -37,7 +39,7 @@ git diff --check
 
 `src/check.py` lints tag nesting, IDs, headings, image attributes, JSON-LD, XML, local assets and fragments. It parses external URLs without contacting their hosts.
 
-Local Chrome review covered 320–2560 CSS pixels, reduced motion, touch emulation, keyboard activation, native form validation, script-disabled rendering, all graph nodes, navigation and disclosures. A 120-frame desktop scroll sample showed about 0.005 layout shift and no frame gap over 34 ms. This is a local sample. The remote Antara screenshots require network access and have a fallback. No message was sent.
+Run `python -B src/layout_check.py` with Python Playwright and Chrome installed. The script checks 11 portfolio pages and the 404 view at 320, 375, 768, 1024, 1440 and 1920 CSS pixels. It tests keyboard navigation of the incident steps, disclosures, form validation, journal filtering, the document reader with a simulated Markdown response, reduced motion, a legacy redirect and the script-free incident list. External requests are blocked during these interaction checks. No message is sent. The Antara screenshots use the public app host.
 
 For future releases, run Lighthouse on mobile and desktop. Check external links signed out and test Formspree delivery only with permission. The Antara Play Store listing returned 404 during the V2 release checks, so the portfolio links to its web games. Hisaab AI and Prove It link to their public repositories. The public [research repository](https://github.com/Harshil-Gupta/frontier-ai-research) is linked from the homepage and research pages. The research articles are proposed methods with invented arithmetic examples and no empirical claims.
 

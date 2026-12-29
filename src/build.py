@@ -8,6 +8,7 @@ from string import Template
 import content as c
 import seo
 from journal import dashboard
+from illustration import drawing
 
 custom = '--domain' in sys.argv or (Path('CNAME').is_file() and Path('CNAME').read_text().strip() == 'harshilgupta.si')
 base = 'https://harshilgupta.si/' if custom else 'https://harshil-gupta.github.io/Portfolio/'
@@ -21,7 +22,7 @@ def save(name, text):
     Path(name).write_text(text.rstrip()+'\n', encoding='utf8', newline='\n')
 
 def links(items):
-    return ''.join(f'<a href="{escape(url)}">{label} ↗</a>' for label,url in items)
+    return ''.join(f'<a href="{escape(url)}">{label} <span aria-hidden="true">{"↗" if url.startswith("https:") else "→"}</span></a>' for label,url in items)
 
 def page(file, title, description, body, legacy=None):
     home = file == 'index.html'
@@ -45,33 +46,14 @@ def page(file, title, description, body, legacy=None):
 <noscript><meta http-equiv="refresh" content="0;url={target}"></noscript></head>
 <body><a href="{target}">{escape(title)}</a></body></html>''')
 
-def knot():
-    # Each strand follows the same closed path with a rotating offset.
-    sin,cos,tau = math.sin,math.cos,math.tau
-    for k in range(90):
-        phase = tau*k/90
-        points = []
-        for i in range(36):
-            t = tau*i/36
-            r = 69+23*cos(phase+3*t)
-            x = 300+r*(sin(t)+1.72*sin(2*t))+22*sin(phase-2*t)
-            y = 308+r*(cos(t)-1.72*cos(2*t))+22*cos(phase-2*t)
-            points.append(complex(x,y)*complex(cos(.27),sin(.27))+complex(91,-69))
-        def pair(p):
-            return f'{p.real:.1f} {p.imag:.1f}'
-        path = 'M'+pair(points[0])
-        for i,p in enumerate(points):
-            q = points[(i+1)%36]
-            if i == 0:
-                path += 'C'+pair(p+(q-points[i-1])/6)+' '
-            else:
-                path += 'S'
-            path += pair(q-(points[(i+2)%36]-p)/6)+' '+pair(q)
-        yield f'<path opacity="{.39+.27*sin(phase):.2f}" d="{path}Z"/>'
-
 def visual(key):
     if key=='aura':
-        return '<a href="https://www.youtube.com/watch?v=k4b3m1pFbUM"><img src="images/aura-talk-thumbnail.jpg" width="1280" height="720" loading="lazy" alt="Salesforce team talk on AIOps at KubeCon"></a>'
+        controls = ''.join(f'<button type="button" data-trace="{trace}" aria-pressed="{str(i==0).lower()}">{name}</button>' for i,(name,trace) in enumerate(nodes))
+        fallback = ''.join(f'<li>{trace}</li>' for _,trace in nodes)
+        return f"""<figcaption class="caption">Checkout latency · Simulated incident</figcaption>
+        <div class="graph">{controls}</div>
+        <output aria-live="polite">{nodes[0][1]}</output>
+        <noscript><ol>{fallback}</ol></noscript>"""
     if key=='music':
         screens = ''.join(f'<img loading="lazy" width="720" height="1280" src="{c.antara}assets/screens/{name}.png" alt="{alt}">' for name,alt in [('home','Antara daily challenge'),('game','Song choices after an audio clue')])
         return f'<div class="phones">{screens}</div><figcaption>Antara · Daily puzzle</figcaption>'
@@ -115,12 +97,14 @@ def project(n, item):
         <p class="kicker">{n:02} / {status}</p><h1>{title}</h1>
         <p class="headline">{question}</p>{intro}<div class="links">{links(actions)}</div>
         {detail}</article>""")
+    figure_id = ' id="incident-walkthrough"' if key=='aura' else ''
     return f"""<article class="project {key}">
-    <div><small>{n:02} &nbsp; / &nbsp; {status}</small>
+    <span class="ordinal">{n:02}</span>
+    <div class="project-copy"><small>{status}</small>
     <h3><a href="{path}">{title} <span aria-hidden="true">↗</span></a></h3>
-    <p class="lead">{question}</p><p>{role}</p><p class="stack">{tools}</p>
+    <p>{role}</p><p class="stack">{tools}</p>
     <div class="links">{links([(label,path),*actions])}</div></div>
-    <figure>{visual(key)}</figure></article>"""
+    <figure{figure_id}>{visual(key)}</figure></article>"""
 
 def topic(n, item):
     slug,title,question,method,example,limits=item
@@ -146,11 +130,10 @@ nodes = [('Planning','Plan · Investigate a spike in checkout latency.'),
          ('Tools','Tools · Compare release traces with database timings.'),
          ('Verification','Verify · Slow traces match the new release. Database evidence is incomplete.'),
          ('Feedback','Feedback · Flag the missing evidence for engineer review.')]
-save('images/loop.svg', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" fill="none" stroke="#55e7ed" stroke-width=".88">'+''.join(knot())+'</svg>')
+save('images/loop.svg', drawing())
 body = Template(source('home')).substitute(
     download='https://drive.google.com/uc?export=download&amp;id='+c.resume.split('/')[-2],
-    count=f'{len(c.projects):02}',fallback=''.join(f'<li>{trace}</li>' for _,trace in nodes),
-    nodes=''.join(f'<button type="button" data-trace="{trace}" aria-pressed="{str(i==0).lower()}">{name}</button>' for i,(name,trace) in enumerate(nodes)),
+    count=f'{len(c.projects):02}',
     projects=''.join(project(i,p) for i,p in enumerate(c.projects,1)),
     topics=topic_index('research/'), research_link=research_link(),
     jobs=''.join(map(job,c.jobs)),

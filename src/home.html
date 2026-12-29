@@ -1,32 +1,20 @@
 <section id="home">
 <div class="intro">
- <div class="kicker"><i></i> AI engineer <em>/</em> Independent researcher</div>
- <h1><span>Harshil</span> <span>Gupta<b aria-hidden="true">.</b></span></h1>
- <p class="statement">I build intelligent systems that reason, act and improve.</p>
- <p>I build AI agents at <strong>Salesforce</strong> and independently research agent evaluation and reinforcement learning environments.</p>
- <div class="actions"><a class="button primary" href="#projects">Explore my work ↓</a><a class="button" href="#research">Read my research ↗</a><a class="resume" href="$download">Download résumé ↓</a></div>
+ <div class="kicker">AI engineer &amp; researcher</div>
+ <h1>Harshil Gupta<b aria-hidden="true">.</b></h1>
+ <p>I build AI agents at <strong>Salesforce</strong> to help engineers investigate incidents. My <a href="#research">research</a> explores how to tell whether agents learn from feedback.</p>
+ <div class="actions"><a class="button primary" href="#projects">View work <span aria-hidden="true">↓</span></a><a class="resume" href="$download">Download résumé <span aria-hidden="true">↗</span></a></div>
 </div>
-<figure id="incident-walkthrough">
- <div class="graph">
- <svg viewBox="0 0 600 600" aria-hidden="true">
- <g class="guides"><circle cx="300" cy="300" r="254" stroke-dasharray="1 6" stroke-width="4"/><circle cx="300" cy="300" r="226"/><path d="M0 300H600M300 0V600" stroke-dasharray="3 7"/><path d="M0 12h24M12 0v24M576 12h24M588 0v24M0 588h24M12 576v24M576 588h24M588 576v24"/></g>
- <image class="threads" href="images/loop.svg" width="600" height="600"/>
- <path class="orbit" d="M158 151Q390 -12 484 221T400 470T111 385T158 151Z"/>
- </svg>
- $nodes
- </div>
- <figcaption><span class="kicker">Fig. 01 &nbsp; / &nbsp; Agent loop</span> <span>Synthetic trace</span></figcaption>
- <noscript><ol>$fallback</ol></noscript><output>Plan · Investigate a spike in checkout latency.</output>
-</figure>
+<img class="workstation" src="images/loop.svg" width="600" height="468" alt="" fetchpriority="high">
 </section>
-<section id="projects"><div class="heading"><h2>Selected work</h2><small>[ 01 — $count ]</small></div>
+<section id="projects"><div class="heading"><h2>Selected work</h2><small>01 &ndash; $count</small></div>
 $projects
 <div id="code" class="links">More projects <a href="recover/">Recover · Freight billing ↗</a>$code</div>
 <div id="roblox" class="links">Roblox games $games</div>
 </section>
-<section id="research"><small>Research laboratory &nbsp; / &nbsp; Independent</small>
-<h2>How do we know an AI agent is <b>actually improving?</b></h2>
-<div class="links research-links"><a href="research/#dashboard">Explore the research dashboard →</a>$research_link</div>
+<section id="research"><small>Independent research</small>
+<h2>How do we measure what an agent learns?</h2>
+<div class="links research-links"><a href="research/#dashboard">Open research journal →</a>$research_link</div>
 $topics
 <div class="links">Earlier work $paper</div></section>
 <section id="experience"><h2>Experience</h2>$jobs</section>
@@ -34,8 +22,8 @@ $topics
 <div id="highlights"><h3>Certifications &amp; awards</h3>
 <div class="credentials">$credentials</div>
 <p>GCP AI Skills Hackathon winner · <a href="https://www.udacity.com/certificate/e/9ff87d14-8177-11ef-8976-37b10c30d375">Udacity Full Stack Developer ↗</a></p></div></section>
-<section id="about"><small>About me</small><p>At NatWest, I learned to follow a record from a Kafka stream all the way to storage. When something went wrong, that path mattered.</p><p>Now I follow an agent’s answer back to the tools it called. Building AURA at Salesforce led me to a question I explore independently. When we reward an agent for a good answer, what exactly are we teaching it?</p></section>
-<section id="contact"><h2>Let's build something <b>that matters.</b></h2>
+<section id="about"><h2>About me</h2><p>At NatWest, I learned to trace a record from a Kafka stream all the way to storage.</p><p>At Salesforce, I trace an agent’s answers back to its tool calls. One question from building AURA now guides my independent research. When we reward a good answer, what exactly are we teaching the agent?</p></section>
+<section id="contact"><h2>Get in touch</h2>
 <a class="mail" href="mailto:work.harshilgupta@gmail.com">work.harshilgupta@gmail.com ↗</a>
 <div class="links">$profiles</div>
 <details><summary>Send a message</summary>$form</details></section>
