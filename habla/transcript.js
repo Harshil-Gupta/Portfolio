@@ -21,7 +21,7 @@ export function offerTranscript(panel,blob,field,draft){
  }
  box.innerHTML='<button type="button" class="choiceMode">Cancel transcription</button>'+
    '<progress aria-label="Loading speech model" max="100" hidden></progress>'+
-   '<small role="status">Spanish · On this device. First use downloads about 57 MB. Your audio stays here.</small>'
+   '<small role="status">Spanish · On this device. First use downloads about 93 MB. Your audio stays here.</small>'
  panel.append(box)
  panel.scrollIntoView({block:'nearest'})
  const meter=box.querySelector('progress'),button=box.querySelector('button'),status=box.querySelector('small')

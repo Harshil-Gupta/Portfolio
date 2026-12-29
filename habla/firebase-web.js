@@ -1,0 +1,1 @@
+export default {"projectId":"habla-spanish-0530","authDomain":"habla-spanish-0530.firebaseapp.com","apiKey":"AIzaSyBwzlTj4SJNyJV0-UDoRO34vVwk5Fcp0lE","appId":"1:1081586309499:web:c48b5793a71b5a660b05de"}

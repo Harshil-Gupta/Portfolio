@@ -1,7 +1,7 @@
 // Runs only on the student site, on request. No audio leaves this worker.
-import {env,AutomaticSpeechRecognitionPipeline,WhisperForConditionalGeneration,WhisperProcessor,WhisperTokenizer,WhisperFeatureExtractor} from './speech-v1/transformers.min.js'
+import {env,AutomaticSpeechRecognitionPipeline,WhisperForConditionalGeneration,WhisperProcessor,WhisperTokenizer,WhisperFeatureExtractor} from './speech-v2/transformers.min.js'
 
-const base=new URL('./speech-v1/',self.location.href).href
+const base=new URL('./speech-v2/',self.location.href).href
 env.allowRemoteModels=false
 env.allowLocalModels=true
 env.localModelPath=base
@@ -12,7 +12,7 @@ wasm.numThreads=1
 wasm.wasmPaths={wasm:base+'ort.wasm',mjs:base+'ort.mjs'}
 
 async function loadModel(){
- const json=async name=>(await fetch(base+'tiny/'+name+'.json')).json()
+ const json=async name=>(await fetch(base+'base/'+name+'.json')).json()
  const files=new Map()
  let last=-1
  function progress({status,file,loaded,total}){
@@ -27,7 +27,7 @@ async function loadModel(){
    }
  }
  const [model,vocabulary,settings,features]=await Promise.all([
-   WhisperForConditionalGeneration.from_pretrained('tiny',{
+   WhisperForConditionalGeneration.from_pretrained('base',{
      local_files_only:true,device:'wasm',dtype:'q8',progress_callback:progress,
      // Extended graph optimization rejects this merged quantized decoder.
      session_options:{graphOptimizationLevel:'basic'}

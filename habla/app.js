@@ -1,3 +1,4 @@
+import {createAccount} from './account.js'
 import {sofiaButton,listeningFace} from './sofia.js'
 import {transcribing} from './transcript.js'
 import {playSpanish,cancelSpanish,lessonSpeech,voiceSettings,firstSpeaker} from './spanish.js'
@@ -19,14 +20,63 @@ import {course,evaluate,localFollow,day,streak,dueReviews,norm} from './course.j
 const $=q=>document.querySelector(q)
 const main=$('main')
 const student=!!document.querySelector('meta[name=habla-solo]')
+let speechNotice=''
+let startSpeech
+function updateSpeechNotice(text){
+ speechNotice=text
+ const note=document.getElementById('speechNotice')
+ if(note)note.textContent=text
+}
+if(student&&location.protocol!=='file:'&&'serviceWorker' in navigator&&window.WebAssembly&&window.OfflineAudioContext&&canRecord()){
+ navigator.serviceWorker.addEventListener('message',event=>{
+   if(event.data==='base-q8-ready')updateSpeechNotice('Spanish transcription files are saved on this device.')
+   if(event.data==='base-q8-deferred')updateSpeechNotice('Speech files will load when you record. You can always type.')
+ })
+ const prepareSpeech=async()=>{
+   const link=navigator.connection
+   if(!navigator.onLine||link?.saveData||['slow-2g','2g'].includes(link?.effectiveType))return
+   try{
+     updateSpeechNotice('Preparing Spanish transcription in the background (up to 93 MB). You can start now.')
+     await navigator.serviceWorker.register('./speech-cache.js')
+     const registration=await navigator.serviceWorker.ready
+     registration.active?.postMessage('prepare-base-q8')
+   }catch{updateSpeechNotice('Speech files will load when you record. You can always type.')}
+ }
+ startSpeech=()=>{
+   startSpeech=null
+   const schedule=()=>setTimeout(prepareSpeech,1500)
+   if(document.readyState==='complete')schedule()
+   else window.addEventListener('load',schedule,{once:true})
+ }
+}
 const sections=student?['Home','Practice','Progress']:['Home','Practice','Progress','Teacher']
 let trip=null,phraseIndex=0,puzzle=null
 let exam=null,followQuestion='',followReply=''
 let counter,dialogue,focusRound,report
 let progressStore=openProgress()
 let db=progressStore.data
+const account=createAccount(switchStore)
+let entering=!!account
+function switchStore(store,reason){
+ if(exam){
+   clearInterval(exam.timer)
+   window.removeEventListener('beforeunload',protectMock)
+   exam=null
+ }
+ progressStore=store
+ db=store.data
+ attempts=[];trip=null;reviewId=null;live=false
+ counter=dialogue=focusRound=report=round=drill=puzzle=null
+ followQuestion=followReply=selectedTopic=''
+ queue=[];points=index=current=0
+ sofiaMode=autoPlay=false
+ navigation.reset()
+ entering=reason==='logout'
+ home()
+}
 function save(){
  const ok=progressStore.save()
+ if(ok)account?.save(db)
  if(!ok&&progressStore.changed())queueMicrotask(syncProgress)
  return ok
 }
@@ -62,10 +112,34 @@ const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[n
 const btn=(cmd,label,cls='')=>'<button class="'+cls+'" data-do="'+cmd+'">'+label+'</button>'
 const session=id=>course.find(s=>s.id===id)
 let current=0,index=0,attempts=[],recognition,voice=false,live=false,page='Home',queue=[],points=0,token=0
+account?.bind({
+ idle:()=>page==='Account'||((!main.contains(document.activeElement)||document.activeElement.matches('h1'))&&
+   !$('#find')?.value&&((page==='Home'&&!!$('.hero'))||
+   (page==='Progress'&&!!$('#backupFile')&&!$('#backupFile').files.length))),
+ refresh(store){
+   progressStore=store
+   db=store.data
+   if(page==='Account')header()
+   else if(page==='Home')home()
+   else progressPage()
+ }
+})
 function header(){
+ if(entering){
+   $('header').innerHTML='<div class="bar welcomeBar"><span class="brand"><b>'+icon('logo')+'</b>habla</span>'+
+     (page==='Account'?btn('back',icon('arrow')+'Back','navBack'):'<small>Public preview</small>')+'</div>'
+   return
+ }
  const back=page==='Home'?'':btn('back',icon('arrow')+'Back','navBack')
  $('header').innerHTML='<div class="bar">'+btn('Home','<b>'+icon('logo')+'</b>habla','brand')+'<nav>'+back+sections.map(p=>btn(p,p,page===p?'active':'')).join('')+'</nav><div class="stats"><button class="soundToggle" data-do="toggleSound" aria-pressed="'+!muted()+'" aria-label="Answer feedback sounds" title="'+(muted()?'Enable':'Mute')+' answer feedback sounds">'+icon('sound')+'</button><span>'+icon('fire')+streak(db.days)+'<small> day streak</small></span><span>'+icon('star')+db.xp+' XP</span></div></div>'
  $('nav').setAttribute('aria-label','Main')
+ if(account){
+   $('nav').insertAdjacentHTML('beforeend',btn('Account',account.active?'Profile':'Sign in',page==='Account'?'active':''))
+ }
+ if(account?.active&&page!=='Account'){
+   $('header').insertAdjacentHTML('beforeend','<small id="accountStatus" role="status"></small>')
+   account.paint()
+ }
  $('nav .active')?.setAttribute('aria-current','page')
  if(progressStore.warning)$('header').insertAdjacentHTML('beforeend','<div class="notice" role="status">'+progressStore.warning+'</div>')
 }
@@ -98,7 +172,7 @@ function render(html,focusSelector,keepRecording=false){
  if($('.hero'))voiceSettings($('.hero'),(status,text)=>speak(text,.94,status))
  if(student&&talk)studentVoice(talk)
  else if(setup&&!student)spanishSetup(setup)
- if(!$('.panel') && page!=='Teacher') mountSearch()
+ if(!entering&&!$('.panel') && page!=='Teacher'&&page!=='Account') mountSearch()
  const heading=main.querySelector('h1')
  if(heading){
    heading.tabIndex=-1
@@ -107,9 +181,10 @@ function render(html,focusSelector,keepRecording=false){
  }
  window.scrollTo(0,0)
  if(focusSelector)main.querySelector(focusSelector).focus()
+ account?.resume()
 }
 const title=(top,label)=>'<small class="label">'+top+'</small><h1>'+label+'</h1>'
-const action=(cmd,name,desc,i,color)=>btn(cmd,'<i class="'+color+'">'+icon(i)+'</i><span><strong>'+name+'</strong><small>'+desc+'</small></span>'+icon('arrow'),'tile')
+const action=(cmd,name,desc,i)=>btn(cmd,icon(i)+'<span><strong>'+name+'</strong><small>'+desc+'</small></span>'+icon('arrow'),'tile')
 function studentVoice(talk){
  const field=main.querySelector('textarea')
  field.placeholder='Type your answer in Spanish…'
@@ -124,7 +199,7 @@ function studentVoice(talk){
  if(record){
    if(available)talk.before(record)
    record.innerHTML=icon('mic')+' Record'
-   note.textContent=!available?'Recording is unavailable here. You can type your answer.':'Stop to fill your answer automatically. Up to 10 seconds. First use downloads about 57 MB for on-device transcription.'
+   note.textContent=!available?'Recording is unavailable here. You can type your answer.':'Record up to 10 seconds. Stop to see the text. First use downloads about 93 MB.'
  }
  talk.hidden=true
  detectLocalSpanish().then(ready=>{
@@ -132,7 +207,7 @@ function studentVoice(talk){
    talk.hidden=false
    if(record){
      if(available)note.before(record)
-     note.textContent=!available?'Speak fills your answer on this device.':'Record fills your answer when you stop (10 seconds max). First use downloads about 57 MB. Speak uses device dictation.'
+     note.textContent=!available?'Speak fills your answer on this device.':'Record fills your answer when you stop (10 seconds max). First use downloads about 93 MB. Speak uses device dictation.'
    }
    field.placeholder='Type in Spanish or tap '+$('#talk').textContent+'…'
  })
@@ -161,22 +236,35 @@ function dailySuggestion(){
 }
 function home(){
  page='Home'
+ if(entering){
+   render('<section class="accountPage welcome"><div>'+
+     title('Spanish speaking practice','Speak Spanish with Sofía.')+
+     '<p>Practise everyday conversations for Cambridge IGCSE Spanish 0530. Speak or type your reply, then try it again with feedback.</p>'+
+     '<div class="entryChoices">'+btn('Account:signup','Sign up','primary')+btn('Account','Log in','choiceMode')+btn('guest','Continue as guest')+'</div>'+
+     '<small>Guest progress stays on this device. Accounts are for adult testers.</small></div>'+
+     '<div class="welcomeScene"><img class="accountArt" src="./madrid.jpg" alt="">'+
+     '<div lang="es"><p>¿Qué te gustaría tomar?</p><p>Un café con leche, por favor.</p></div></div></section>')
+   return
+ }
+ startSpeech?.()
  const last=db.history[0]
  const id=(student?null:db.assigned)??db.paused[0]?.id??course[(course.indexOf(session(last?.id))+1)%course.length].id
  const s=session(id),paused=checkpoint(id)
  const label=!student&&db.assigned?'Teacher assignment':paused?'Continue your mission':'Today’s speaking mission'
- render('<section class="hero"><div><small class="label">'+label+'</small><h1 lang="es">'+s.es+'</h1><p>'+s.description+'</p>'+
+ const heading=esc(s.es).replace(/(\S+)$/,'<em>$1</em>')
+ render('<section class="hero"><div><small class="label">'+label+'</small><h1 lang="es">'+heading+'</h1><p>'+s.description+'</p>'+
  '<div class="meta">'+icon('clock')+(paused?resumeLabel(paused):'5 min · 5 prompts')+' · 40 XP</div>'+
  btn('start:'+id,(paused?'Resume mission':'Start mission')+icon('arrow'),'primary')+
- '<small class="method">'+(paused?'Continue from your last check.':'Speak or type your answers in Spanish.')+'</small></div>'+
+ '<small class="method">'+(paused?'Pick up at your last prompt.':'Speak or type in Spanish.')+'</small></div>'+
  '<figure><img src="./madrid.jpg" alt="">'+btn('sofia:'+id,'<span>'+icon('play')+' Practise with Sofía</span>','sofiaLauncher')+'</figure></section>'+
+ (student&&location.protocol!=='file:'?'<small id="speechNotice" role="status">'+esc(speechNotice)+'</small>':'')+
  dailySuggestion()+
  focusCard()+
  '<h2>Quick practice</h2><div class="grid shortcuts">'+
- action('Practice','Role plays',course.length+' situations','mic','mint')+
- action('browse:lessons','Lessons',lessons.length+' topics','book','yellow')+
- action('game','Word match','5 questions','game','lilac')+
- action('sounds','Listen & repeat','Record and replay','sound','peach')+'</div>'+
+ action('Practice','Role plays',course.length+' situations','mic')+
+ action('browse:lessons','Lessons',lessons.length+' topics','book')+
+ action('game','Word match','5 questions','game')+
+ action('sounds','Listen & repeat','Record and replay','sound')+'</div>'+
  routeBanner()+mockCard()+classroomLink()+
  (student?'':'<section class="tools"><h2>Voice settings</h2>'+micPanel()+'</section>'))
 }
@@ -221,7 +309,7 @@ function missionRow(s,teacher){
 function trendsPanel(){
  const groups=topicHistory(db.history)
  if(!groups.length)return ''
- return '<section class="trends"><h2>Practice by topic</h2><p>Latest first-attempt phrase matches for each mission. Changes compare your last two runs of the same mission.</p>'+
+ return '<section class="trends"><h2>Practice by topic</h2><p>Compare first-try matches from your last two runs of each mission.</p>'+
    groups.map((group,index)=>'<details'+(index===0?' open':'')+'><summary>'+group.name+' · '+group.missions.length+
    (group.missions.length===1?' mission':' missions')+'</summary>'+group.missions.map(item=>{
      const {id,date,name,first,total,runs,change,hints,recovered}=item
@@ -232,18 +320,29 @@ function trendsPanel(){
        btn('start:'+id,checkpoint(id)?'Resume':'Practise','choiceMode')+'</div>'
    }).join('')+'</details>').join('')+'</section>'
 }
+function accountPage(mode){
+ page='Account'
+ const signup=mode==='signup'
+ const heading=account.active?'Your profile':signup?'Create an account':'Log in'
+ render('<section class="accountPage'+(account.active?' signedIn':'')+'"><div>'+
+   title('Habla · '+(account.active?'My account':signup?'Sign up':'Sign in'),heading)+
+   '<div id="accountPanel"></div></div>'+
+   (account.active?'':'<img class="accountArt" src="./madrid.jpg" alt="">')+'</section>')
+ account.mount($('#accountPanel'),progressStore,signup)
+}
 function progressPage(message=''){
  page='Progress'
  const paused=db.paused.map(p=>'<article><div><small>'+resumeLabel(p)+'</small><h3>'+session(p.id).title+'</h3></div><aside>'+btn('discard:'+p.id,'Discard')+btn('start:'+p.id,'Resume','primary')+'</aside></article>').join('')
- render(title('This browser · '+db.xp+' XP','Your progress')+
+ render(title((account?.active?'My account':'This browser')+' · '+db.xp+' XP','Your progress')+
+ (account?btn('Account',account.active?'Profile and sync settings':'Sign in to sync progress','choiceMode'):'')+
  (paused?'<h2>In progress</h2>'+paused:'')+reviewCard()+focusCard()+trendsPanel()+journey()+
  (db.history.length?'<h2>Completed missions</h2>':'')+historyList()+examHistory()+lessonHistory()+numberHistory()+
  '<section class="backupBox" aria-labelledby="backupTitle"><h2 id="backupTitle">Back up your progress</h2>'+
- '<p>Move your progress to another browser or device. The file includes practice dates and results. Answers and recordings stay out of it.</p>'+
+ '<p>Take your practice dates and results to another device. The backup excludes answers and recordings.</p>'+
  '<button type="button" id="downloadBackup" class="choiceMode">Download backup</button>'+
  '<label for="backupFile">Restore from a backup</label><input type="file" id="backupFile" accept=".json,application/json" aria-describedby="backupStatus">'+
  '<p role="status" id="backupStatus" tabindex="-1"></p><button type="button" class="primary" hidden id="restoreBackup">Replace my progress</button></section>'+
- '<small>Progress stays in this browser. Answers and recordings are not saved.</small>'+btn('reset','Clear my progress','reset'))
+ '<small>'+(account?.active?'Progress syncs to this account.':'Progress stays in this browser.')+' Answers and recordings are not saved.</small>'+btn('reset','Clear my progress','reset'))
  const file=$('#backupFile'),status=$('#backupStatus'),restore=$('#restoreBackup')
  let pending=null,selection=0
  status.textContent=message
@@ -277,12 +376,13 @@ function progressPage(message=''){
    }
  }
  restore.onclick=()=>{
-   if(!pending||syncProgress()||!confirm('Replace the progress in this browser with the selected backup?'))return
+   if(!pending||syncProgress()||!confirm(account?.active?'Replace your synced account progress with this backup?':'Replace the progress in this browser with the selected backup?'))return
    if(!progressStore.restore(pending,true)){
      status.textContent='Could not restore. Your progress is unchanged. Check browser storage and try again.'
      return
    }
    db=progressStore.data
+   account?.save(db)
    navigation.reset()
    navigation.visit(null,'Progress')
    progressPage('Restored '+db.xp+' XP and your saved activities.')
@@ -389,7 +489,7 @@ function turn(draft='',previous=null){
  '<div class="accents">'+[...'áéíóúüñ¿¡'].map(letter=>'<button type="button" data-letter="'+letter+'">'+letter+'</button>').join('')+'</div>'+
  '<div id="status" role="status"></div><div class="row">'+btn('talk',icon('mic')+' <span id="talk">Speak</span>')+btn('check','Check answer '+icon('arrow'),'primary')+'</div>'+
  '<details class="hint"><summary>Need a hint?</summary>'+t.tip+'<p lang="es">'+t.model+'</p></details>'+
- (ai?'<label><input type="checkbox" '+(live?'checked':'')+'> AI coach · send submitted text to OpenAI for this role play</label>':'<small>Checks for phrases only. Your voice is not graded.</small>')+'</section>',draft?'#reply':null,!!recording)
+ (ai?'<label><input type="checkbox" '+(live?'checked':'')+'> AI coach · send submitted text to OpenAI for this role play</label>':'<small>Habla checks phrases. Your voice is not graded.</small>')+'</section>',draft?'#reply':null,!!recording)
  if(recording)moveRecording(recording,$('#playback'),$('#status'))
  const field=$('#reply')
  field.value=draft
@@ -513,8 +613,10 @@ function quiz(){
 }
 const destinations=new Set(['counter','dialogue','focusRound','map', 'scene', 'sounds', 'mock', 'lesson', 'numbers', 'Home', 'Practice', 'browse', 'Progress', 'sheet', 'review', 'game', 'start', 'sofia'])
 destinations.add('guided')
+if(account)destinations.add('Account')
 if(!student){destinations.add('Teacher');destinations.add('pack')}
 function allowExit(){
+ if(account?.working)return false
  if(!exam)return true
  if(!confirm('End this mock and save an incomplete report?'))return false
  finishMock(true)
@@ -529,6 +631,7 @@ function openActivity(action,restored=false,topic=''){
  if(restored)selectedTopic=topic
  if(sections.includes(cmd)){page=cmd;trip=null}
  switch(cmd){
+ case 'Account':accountPage(id);break
  case 'Teacher':library(true);break
  case 'pack':page='Teacher';packSetup();break
  case 'counter':
@@ -580,6 +683,12 @@ document.addEventListener('click',e=>{
  if(syncProgress())return
  const [cmd,arg]=(b.dataset.speech||b.dataset.do).split(':'), id=arg
  if(cmd==='back'){navigation.back();return}
+ if(cmd==='guest'&&account&&!account.active){
+   entering=false
+   navigation.reset()
+   home()
+   return
+ }
  if(destinations.has(cmd)){
    if(!allowExit())return
    navigation.visit(b,b.dataset.do)
@@ -705,7 +814,7 @@ document.addEventListener('click',e=>{
    break
  }
  case 'quiz':quiz();break
- case 'reset':if(confirm('Clear all saved progress and unfinished missions in this browser?')){progressStore.reset(true);db=progressStore.data;save();navigation.reset();home()}break
+ case 'reset':if(confirm(account?.active?'Clear all synced progress and unfinished missions on this account?':'Clear all saved progress and unfinished missions in this browser?')){progressStore.reset(true);db=progressStore.data;save();navigation.reset();home()}break
  }
 })
 home()
@@ -848,9 +957,9 @@ function checkFocus(){
 
 function routeBanner(){
  return '<h2>Speaking studio</h2><div class="grid studioPair">'+
- action('counter','Café chat','Choose a drink with Sofía','mic','mint')+
- action('dialogue','Listen in context','Dictation & comprehension','sound','peach')+'</div>'+
- '<section class="sceneList"><h3>More guided conversations</h3><div>'+guidedScenes.map(s=>btn('guided:'+s.id,esc(s.name)+icon('arrow'),'sceneLink')).join('')+'</div></section>'+
+ action('counter','Café chat','Choose a drink with Sofía','mic')+
+ action('dialogue','Listen in context','Write what you hear or check meaning','sound')+'</div>'+
+ '<section class="sceneList"><h3>Guided conversations</h3><div>'+guidedScenes.map(s=>btn('guided:'+s.id,esc(s.name)+icon('arrow'),'sceneLink')).join('')+'</div></section>'+
  '<div class="routeBanner"><div><small class="label">Madrid · Three stops</small><h2>A day in Madrid</h2><p>Catch the train, shop for a picnic and order at a café.</p><div class="railTrip">'+btn('map','Explore the route →','primary')+btn('sounds','Listen & repeat','choiceMode')+'</div></div><img loading="lazy" alt="Illustrated route through Madrid" src="./route.jpg"></div>'
 }
 function mapView(){
@@ -954,7 +1063,7 @@ function voicePhrases(){return stops.flatMap(s=>s.turns.map(t=>t[1]))}
 function soundLab(){
  render('<section class="panel">'+title('Pronunciation practice · '+(phraseIndex+1)+' of 9',voicePhrases()[phraseIndex])+
  '<div class="railTrip">'+btn('repeatPhrase:normal',icon('sound')+' Listen','choiceMode')+btn('repeatPhrase:slow','Slow replay','choiceMode')+'</div>'+
- micPanel()+'<h3>Listen to yourself</h3><small>Record up to 10 seconds. '+(student?'Stop to fill the text below. First use downloads about 57 MB. ':'Stop to fill the text below. ')+'The clip is discarded when you leave this exercise.</small>'+
+ micPanel()+'<h3>Listen to yourself</h3><small>Record up to 10 seconds. '+(student?'Stop to fill the text below. First use downloads about 93 MB. ':'Stop to fill the text below. ')+'The clip is discarded when you leave this exercise.</small>'+
  btn('recordClip','Record a clip','primary')+'<div id="playback"></div><div id="status" role="status"></div>'+
  '<h3>Compare words</h3><small>'+(student?'Use your transcript or type what you said.':'Optional browser dictation may send audio to its speech service.')+' This checks word order only.</small>'+
  '<textarea maxlength="250" aria-label="Recognized words" placeholder="Dictate or type what you said…"></textarea>'+

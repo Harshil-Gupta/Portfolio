@@ -40,19 +40,19 @@ export function answerFeedback(correct){
  burst.dataset.outcome=correct?'correct':'retry'
  burst.setAttribute('aria-hidden','true')
  document.body.append(burst)
- const palette=correct?['#00a780','#ffc133','#8654ef','#ff5235','#288af0']:['#f78148','#f4b238','#c45a49','#ffcd67']
+ // A short waveform fades at the page edge without covering the reply.
  const count=correct?68:32
  for(let i=0;i<count;i++){
    const piece=document.createElement('b')
-   piece.style.background=palette[i%palette.length]
-   const dx=(i/(count-1)-.5)*Math.min(correct?950:580,innerWidth*.96)
-   const dy=-(correct?95:48)-Math.random()*(correct?185:98)
+   piece.style.background=i%3?'var(--accent)':'var(--ink)'
+   const dx=(i/(count-1)-.5)*Math.min(210,innerWidth*.6)
+   const height=(correct?12:6)*(1+Math.cos(dx*.28))*.5+2
+   piece.style.height=height+'px'
    burst.append(piece)
    piece.animate([
-     {transform:'translate('+dx*.14+'px,0) scale(.55)',opacity:1},
-     {transform:'translate('+dx*.72+'px,'+dy+'px) rotate(240deg)',opacity:1,offset:.36},
-     {transform:'translate('+dx+'px,'+(correct?230:122)+'px) rotate(660deg)',opacity:0}
-   ],{duration:(correct?1170:860)+Math.random()*230,easing:'ease-out',fill:'forwards'})
+     {transform:'translate('+dx+'px,0)',opacity:.55},
+     {transform:'translate('+dx+'px,-3px)',opacity:0}
+   ],{duration:380+Math.random()*140,easing:'ease-out',fill:'forwards'})
  }
- setTimeout(()=>burst.remove(),correct?1450:1120)
+ setTimeout(()=>burst.remove(),550)
 }
