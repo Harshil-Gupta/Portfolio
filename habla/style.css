@@ -41,6 +41,37 @@ nav .active,.categories [aria-pressed=true]{color:var(--accent);box-shadow:inset
 .stats span{gap:5px}
 .stats small{display:inline;color:inherit;font-size:inherit}
 .stats svg{color:var(--accent);width:19px}
+.xpCard{--metal:#596d58;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s4);padding:var(--s4);margin:var(--s4) 0;border:1px solid var(--line);border-radius:12px;background:color-mix(in srgb,var(--metal) 6%,var(--paper))}
+.xpCard[data-tier="Bronze"]{--metal:#994d29}
+.xpCard[data-tier="Silver"]{--metal:#576678}
+.xpCard[data-tier="Gold"]{--metal:#986609}
+.xpCard[data-tier="Platinum"]{--metal:#19685f}
+.xpCard[data-tier="Diamond"]{--metal:#3956a0}
+.xpMedal{display:grid;place-items:center;background:var(--metal);color:white;width:44px;height:44px;border-radius:50%;outline:1px solid var(--metal);outline-offset:2px}
+.xpMedal svg{width:24px;height:24px}
+.xpLine{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;align-items:baseline}
+.xpLine span{font-size:var(--small);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.xpCard progress{display:block;margin:5px 0;height:10px;accent-color:var(--metal)}
+.xpGuide{margin-bottom:var(--s5)}
+.xpGuide summary{cursor:pointer;font-weight:600;padding:10px 0}
+.xpGuide ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:6px;list-style:none;padding:0}
+.practiceGoals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s6);margin:var(--s5) 0;padding-block:var(--s5);border-block:1px solid var(--line)}
+.practiceGoals strong{display:block;font:1.5rem/1.2 var(--display);margin:6px 0 10px}
+.dailyGoal button{margin-top:12px}
+.dailyDone,.practiceWeek li.practised,.badges .earned b{color:#175844;font-weight:600}
+.practiceWeek,.badges ul{display:grid;list-style:none;padding:0;margin:12px 0}
+.practiceWeek{grid-template-columns:repeat(7,1fr);font-size:var(--caption);text-align:center;gap:3px;max-width:390px}
+.practiceWeek span[aria-hidden]{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;margin:5px auto;background:var(--wash);font-size:1rem}
+.practiceWeek .practised span[aria-hidden]{background:#175844;color:white}
+.practiceWeek [aria-current] span[aria-hidden]{outline:2px solid var(--accent);outline-offset:2px}
+.goalStatus{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+.badges summary{cursor:pointer;font-weight:600;padding:10px 0}
+.badges ul{grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:12px}
+.badges li{display:flex;gap:12px;padding:14px;align-items:center;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+.badges .earned{background:#edf3ea;border-color:#b6cdbb}
+.badges svg{width:24px;height:24px;flex:none}
+.badges .earned svg{color:#80590d;fill:#f3cd70}
+@media(max-width:720px){.practiceGoals{grid-template-columns:1fr;gap:var(--s5)}}
 main{padding:var(--s5) 0 var(--s7)}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{font:normal var(--heading)/1.12 var(--display);letter-spacing:-.045em;text-wrap:balance}

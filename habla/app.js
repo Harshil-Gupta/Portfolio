@@ -12,7 +12,7 @@ import {capturing,canRecord,clearClip,moveRecording,interruptCapture,toggleCaptu
 import {stops,localReply,compareSpeech,suggest} from './journey.js'
 import {advanceClock,examPlan,nextReview,transfer} from './studio.js'
 import {lessons,accept} from './lessons.js'
-import {answerFeedback,prepareFeedback,muted,toggleReward} from './rewards.js'
+import {answerFeedback,prepareFeedback,muted,toggleReward,practiceTiers,practiceXP,xpTier,awardPractice,practiceRecords,revisionLesson} from './rewards.js'
 import {numberText,checkNumber,search} from './exercises.js'
 import {openProgress,exportProgress,previewProgress,backupLimit} from './progress.js'
 import {analyseReply} from './coaching.js'
@@ -113,6 +113,7 @@ const btn=(cmd,label,cls='')=>'<button class="'+cls+'" data-do="'+cmd+'">'+label
 const session=id=>course.find(s=>s.id===id)
 let current=0,index=0,attempts=[],recognition,voice=false,live=false,page='Home',queue=[],points=0,token=0
 account?.bind({
+ tierCard,
  idle:()=>page==='Account'||((!main.contains(document.activeElement)||document.activeElement.matches('h1'))&&
    !$('#find')?.value&&((page==='Home'&&!!$('.hero'))||
    (page==='Progress'&&!!$('#backupFile')&&!$('#backupFile').files.length))),
@@ -143,6 +144,23 @@ function header(){
  $('nav .active')?.setAttribute('aria-current','page')
  if(progressStore.warning)$('header').insertAdjacentHTML('beforeend','<div class="notice" role="status">'+progressStore.warning+'</div>')
 }
+let goalTimer
+function updateGoalDate(){
+ clearTimeout(goalTimer)
+ const goals=$('.practiceGoals')
+ if(!goals)return
+ const now=new Date()
+ if(goals.dataset.date!==day(now)){
+   const refreshed=document.createElement('div')
+   refreshed.innerHTML=practiceGoals(page==='Progress')
+   const focused=goals.contains(document.activeElement)
+   goals.replaceWith(refreshed.firstElementChild)
+   if(focused)$('.dailyGoal button')?.focus({preventScroll:true})
+ }
+ const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
+ goalTimer=setTimeout(updateGoalDate,midnight-now+100)
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateGoalDate()})
 function render(html,focusSelector,keepRecording=false){
  report=null
  stopTest()
@@ -152,6 +170,7 @@ function render(html,focusSelector,keepRecording=false){
  cancelSpanish()
  header()
  main.innerHTML=html
+ updateGoalDate()
  const replay=main.querySelector('[data-do="playTrip"],[data-do="mockAudio"],[data-do="repeatPhrase:normal"],[data-do="lessonAudio"],[data-do="playNumber"],[data-do="model"],[data-do="followAudio"]')
  if(replay&&!main.querySelector('.sofiaFace')){
    const wrap=document.createElement('div')
@@ -228,11 +247,52 @@ function dailySuggestion(){
    const date=new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
    return '<article id="suggestion"><div><small>Due '+date+' · '+session(id).title+'</small><h3>Words to revisit · '+due.length+'</h3>'+reason+'</div>'+btn('review','Start review','primary')+'</article>'
  }
- const full=db.lessons.find(r=>r.size===5&&!r.retry)
+ const full=revisionLesson(db.lessons)
  if(!full||db.paused.length||(!student&&db.assigned))return ''
  const lesson=lessons.find(l=>l.id===full.id)
  const mode=suggest([full])==='type'?'Independent writing':'Multiple choice'
- return '<article id="suggestion"><div><small>Last full round · '+full.score+' of 5 correct</small><h3>'+lesson.name+'</h3>'+mode+'</div>'+btn('lesson:'+full.id,'Practise again','choiceMode')+'</article>'
+ return '<article id="suggestion"><div><small>Suggested revision · '+full.score+' of 5 last time</small><h3>'+lesson.name+'</h3>'+mode+'</div>'+btn('lesson:'+full.id,'Practise again','choiceMode')+'</article>'
+}
+function practiceGoals(records=false){
+ const now=new Date()
+ const {today,week,weekday,weekCount,bestWeek,bestStreak,badges}=practiceRecords(db,now)
+ const done=db.history.some(h=>h.date===day(now))
+ const mission=course[(today%course.length+course.length)%course.length]
+ const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+ const calendar=week.map((active,i)=>'<li'+(active?' class="practised"':'')+(i===weekday?' aria-current="date"':'')+'>'+
+   names[i]+'<span aria-hidden="true">'+(active?'✓':'·')+'</span><span class="goalStatus">'+(active?'Practised':'No activity')+'</span></li>').join('')
+ const weekly='<div><small class="label">Weekly goal</small><strong>'+(weekCount>=3?'Goal reached · '+weekCount+' days':weekCount+' of 3 practice days')+'</strong>'+
+   '<ol class="practiceWeek">'+calendar+'</ol><small>Finish a mission, full round or mock on three different days.</small></div>'
+ const daily='<div class="dailyGoal"><small class="label">Daily challenge</small><strong>'+(done?'Challenge complete':mission.title)+'</strong>'+
+   (done?'<small>You finished a speaking mission today. Come back tomorrow for a new challenge.</small>':
+   '<small>Try this scenario or finish any speaking mission today.</small>'+btn('challenge:'+mission.id,checkpoint(mission.id)?'Resume challenge':'Try challenge','choiceMode'))+'</div>'
+ const duration=n=>n+(n===1?' day':' days')
+ const best='<div><small class="label">Personal bests</small><strong>Longest streak · '+duration(bestStreak)+'</strong>'+
+   '<small>Best week · '+bestWeek+' of 7 days</small><small>Current streak · '+duration(streak(db.days,now))+'</small></div>'
+ const awards='<details class="badges"><summary>Achievements · '+badges.filter(b=>b[2]).length+' of '+badges.length+' earned</summary>'+
+   '<ul>'+badges.map(([name,description,earned])=>'<li class="'+(earned?'earned':'locked')+'">'+icon('star')+'<div><b>'+name+'</b><small>'+(earned?'Earned · ':'')+description+'</small></div></li>').join('')+'</ul></details>'
+ return '<section class="practiceGoals" data-date="'+day(now)+'" aria-label="Practice goals">'+(records?best:daily)+weekly+'</section>'+(records?awards:'')
+}
+function tierCard(xp,reward){
+ const {current,next,remaining}=xpTier(xp)
+ const note=reward?.promoted?'Reached '+current.name:current.name+' tier'
+ return '<section class="xpCard" data-tier="'+current.name+'" aria-label="Practice tier">'+
+   '<div class="xpMedal">'+icon('star')+'</div><div><div class="xpLine"><strong>'+note+'</strong><span>'+
+   (reward?.earned?'+'+reward.earned+' XP · '+xp+' total':xp+' XP')+'</span></div>'+
+   (next?'<progress aria-label="Progress from '+current.name+' to '+next.name+'" value="'+(xp-current.min)+'" max="'+(next.min-current.min)+'"></progress>'+
+   '<small>'+remaining+' XP to '+next.name+'</small>':'<small>Highest practice tier reached</small>')+
+   '</div></section>'
+}
+function xpGuide(){
+ return '<details class="xpGuide"><summary>How to earn XP and reach each tier</summary>'+
+   '<p>Finish a speaking mission for '+practiceXP.mission+' XP, a full lesson or numbers round for '+practiceXP.lesson+' XP, or all 15 responses in a mock for '+practiceXP.mock+' XP.</p>'+
+   '<p>XP tracks completed practice. New full rounds count again. Retrying missed questions, extra drills and games give no extra XP.</p>'+
+   '<ul>'+practiceTiers.map(t=>'<li>'+t.name+' · '+t.min+' XP</li>').join('')+'</ul></details>'
+}
+function saveResult(activity,date){
+ const reward=activity?awardPractice(db,activity,date):null
+ save()
+ return reward?tierCard(db.xp,reward):''
 }
 function home(){
  page='Home'
@@ -253,12 +313,12 @@ function home(){
  const label=!student&&db.assigned?'Teacher assignment':paused?'Continue your mission':'Today’s speaking mission'
  const heading=esc(s.es).replace(/(\S+)$/,'<em>$1</em>')
  render('<section class="hero"><div><small class="label">'+label+'</small><h1 lang="es">'+heading+'</h1><p>'+s.description+'</p>'+
- '<div class="meta">'+icon('clock')+(paused?resumeLabel(paused):'5 min · 5 prompts')+' · 40 XP</div>'+
+ '<div class="meta">'+icon('clock')+(paused?resumeLabel(paused):'5 min · 5 prompts')+' · '+practiceXP.mission+' XP</div>'+
  btn('start:'+id,(paused?'Resume mission':'Start mission')+icon('arrow'),'primary')+
  '<small class="method">'+(paused?'Pick up at your last prompt.':'Speak or type in Spanish.')+'</small></div>'+
  '<figure><img src="./madrid.jpg" alt="">'+btn('sofia:'+id,'<span>'+icon('play')+' Practise with Sofía</span>','sofiaLauncher')+'</figure></section>'+
  (student&&location.protocol!=='file:'?'<small id="speechNotice" role="status">'+esc(speechNotice)+'</small>':'')+
- dailySuggestion()+
+ tierCard(db.xp)+practiceGoals()+dailySuggestion()+
  focusCard()+
  '<h2>Quick practice</h2><div class="grid shortcuts">'+
  action('Practice','Role plays',course.length+' situations','mic')+
@@ -333,9 +393,9 @@ function accountPage(mode){
 function progressPage(message=''){
  page='Progress'
  const paused=db.paused.map(p=>'<article><div><small>'+resumeLabel(p)+'</small><h3>'+session(p.id).title+'</h3></div><aside>'+btn('discard:'+p.id,'Discard')+btn('start:'+p.id,'Resume','primary')+'</aside></article>').join('')
- render(title((account?.active?'My account':'This browser')+' · '+db.xp+' XP','Your progress')+
+ render(title(account?.active?'My account':'This browser','Your progress')+tierCard(db.xp)+xpGuide()+
  (account?btn('Account',account.active?'Profile and sync settings':'Sign in to sync progress','choiceMode'):'')+
- (paused?'<h2>In progress</h2>'+paused:'')+reviewCard()+focusCard()+trendsPanel()+journey()+
+ (paused?'<h2>In progress</h2>'+paused:'')+reviewCard()+practiceGoals(true)+focusCard()+trendsPanel()+journey()+
  (db.history.length?'<h2>Completed missions</h2>':'')+historyList()+examHistory()+lessonHistory()+numberHistory()+
  '<section class="backupBox" aria-labelledby="backupTitle"><h2 id="backupTitle">Back up your progress</h2>'+
  '<p>Take your practice dates and results to another device. The backup excludes answers and recordings.</p>'+
@@ -579,9 +639,9 @@ function finish(){
  attempts.forEach((a,i)=>{if(!a.first||a.hint)db.review[current+'-'+i]=nextReview(null,false)})
  db.paused=db.paused.filter(p=>p.id!==current)
  db.history.unshift(done);db.history.length=Math.min(50,db.history.length)
- if(!db.days.includes(done.date))db.days.push(done.date)
- db.xp+=40;save()
- render(title('Mission complete · +40 XP','¡Muy bien!')+summary(done)+'<div class="row">'+btn('Home','Home')+btn('game','Practise these words →','primary')+'</div>')
+ const earned=saveResult('mission',done.date)
+ const firstToday=!db.history.slice(1).some(h=>h.date===done.date)
+ render(title('Mission complete','¡Muy bien!')+earned+(firstToday?'<p class="dailyDone">Daily challenge complete</p>':'')+summary(done)+'<div class="row">'+btn('Home','Home')+btn('game','Practise these words →','primary')+'</div>')
 }
 function summary(h){
  const s=session(h.id)
@@ -613,6 +673,7 @@ function quiz(){
 }
 const destinations=new Set(['counter','dialogue','focusRound','map', 'scene', 'sounds', 'mock', 'lesson', 'numbers', 'Home', 'Practice', 'browse', 'Progress', 'sheet', 'review', 'game', 'start', 'sofia'])
 destinations.add('guided')
+destinations.add('challenge')
 if(account)destinations.add('Account')
 if(!student){destinations.add('Teacher');destinations.add('pack')}
 function allowExit(){
@@ -658,14 +719,14 @@ function openActivity(action,restored=false,topic=''){
  case 'sheet':page='Practice';sheet(id);break
  case 'review':page='Progress';review();break
  case 'game':page='Practice';game();break
- case 'sofia':case 'start':
+ case 'challenge':case 'sofia':case 'start':
    sofiaMode=!restored&&cmd==='sofia';autoPlay=sofiaMode
    page='Practice';current=id;live=false
    attempts=[...(checkpoint(id)?.attempts||[])]
    index=Math.min(4,attempts.length)
    if(attempts.length===5){
      render('<section class="panel">'+title(session(id).title,'All five prompts checked')+
-       '<p>Finish to add this mission to your progress and earn 40 XP.</p><div class="row">'+
+       '<p>Finish to add this mission to your progress and earn '+practiceXP.mission+' XP.</p><div class="row">'+
        btn('redoLast','Retry prompt 5')+btn('next','Finish mission','primary')+'</div></section>')
    }else turn()
    break
@@ -770,9 +831,9 @@ document.addEventListener('click',e=>{
  case 'lessonAudio':speak(lessonSpeech(round.questions[round.index]));break
  case 'drill':startRound(arg);break
  case 'playNumber':speak(numberText(drill.list[drill.i]));break
- case 'switchMode':startRound('write',drill.list);break
+ case 'switchMode':startRound('write',drill.list,drill.retry);break
  case 'nextNumber':if(++drill.i<drill.list.length)numberQuestion();else roundEnd();break
- case 'repeatNumbers':startRound(drill.mode,[...drill.missed,...drill.accents]);break
+ case 'repeatNumbers':startRound(drill.mode,[...drill.missed,...drill.accents],true);break
  case 'discard':
    if(confirm('Discard the checked prompts for this unfinished mission?')){
      db.paused=db.paused.filter(p=>p.id!==id)
@@ -1116,7 +1177,7 @@ function mockCard(){
 }
 function mockSetup(){
  page='Practice'
- render('<section class="panel">'+title('Spanish 0530 · Practice only','Speaking mock exam')+
+ render('<section class="panel">'+title('Spanish 0530 · '+practiceXP.mock+' XP for 15 responses','Speaking mock exam')+
  '<p>Prepare your role card, warm up, complete five transactions and discuss two topics. Speak or type in Spanish using fictional details. Feedback appears at the end.</p>'+
  '<label>Exam year<select id="year">'+[2027,2028,2029,2030,2026,2025].map(y=>'<option>'+y+'</option>').join('')+'</select></label>'+
  '<label>Role play<select id="scenario">'+shuffled(course).map(s=>'<option value="'+s.id+'">'+s.title+'</option>').join('')+'</select></label>'+
@@ -1200,7 +1261,7 @@ function finishMock(stopped){
  const count=answers.slice(2).flat().filter(Boolean).length
  const record={id:s.id,date:day(),year,count,complete:!stopped&&count===15}
  db.mocks=[record,...db.mocks||[]].slice(0,15)
- save()
+ const earned=saveResult(record.complete?'mock':null,record.date)
  const {parts,all,focus,reason}=mockDebrief(plan,s,answers)
  const feedback=parts.map((part,i)=>'<h2>'+part.title+' · '+part.count+' of '+part.rows.length+'</h2>'+part.rows.map((row,n)=>{
    const k=i*5+n
@@ -1209,7 +1270,7 @@ function finishMock(stopped){
      btn('reportPrompt:'+k,'Practise this question','choiceMode')+'</div>'
  }).join('')).join('')
  render('<section class="panel">'+title(record.complete?'Mock completed':'Incomplete mock',count+' of 15 responses')+
-   '<p>Warm-up excluded. Responses disappear when you leave this report. Only completion details are saved.</p>'+
+   earned+'<p>Warm-up excluded. Responses disappear when you leave this report. Only completion details are saved.</p>'+
    '<section class="reportNext"><small class="label">Next step · Untimed</small><h2>'+reason+'</h2><p lang="es">'+all[focus].question+'</p>'+
    btn('reportPrompt:'+focus,'Try this question','primary')+'</section><div id="revision"></div>'+
    btn('start:'+s.id,'Practise this role play','choiceMode')+feedback+btn('mock','Try another mock')+'</section>')
@@ -1280,7 +1341,7 @@ function lessonSetup(id){
  const lesson=lessons.find(l=>l.id===id)
  round={lesson}
  const recommendation=suggest((db.lessons||[]).filter(r=>r.id===id))
- render('<section class="panel">'+title(lesson.group+' · 5 questions',lesson.name)+
+ render('<section class="panel">'+title(lesson.group+' · 5 questions · '+practiceXP.lesson+' XP',lesson.name)+
  '<p>'+lesson.tip+'</p><div class="rolecard"><strong>Recommended · '+(recommendation==='type'?'Independent writing':'Multiple choice')+'</strong><small>Score 4 out of 5 in a full round to move to writing. Recent misses come back first.</small></div><div class="row">'+btn('learn:choice','Choose an answer','primary')+btn('learn:type','Type your answer','choiceMode')+'</div>'+
  '<details><summary>Study guide · '+lesson.items.length+' examples</summary>'+lesson.items.map(t=>'<p>'+t.prompt+' → <b lang="es">'+t.answer+'</b></p>').join('')+'</details>'+
  '<small>Typed answers check accents and spelling. You can retry missed items at the end.</small></section>')
@@ -1333,8 +1394,8 @@ function endLesson(){
  db.weak??={}
  db.weak[lesson.id]=[...(db.weak[lesson.id]||[]).filter(p=>!questions.some(t=>t.prompt===p)),...missed.map(t=>t.prompt)]
  db.lessons=[{retry:round.retry,date:day(),id:lesson.id,score,size:questions.length,mode},...(db.lessons||[])].slice(0,30)
- save()
- render('<section class="panel">'+title(lesson.name,score+' of '+questions.length+' correct')+
+ const earned=saveResult(!round.retry&&questions.length===5?'lesson':null,db.lessons[0].date)
+ render('<section class="panel">'+title(lesson.name,score+' of '+questions.length+' correct')+earned+
  missed.map(t=>'<p>'+t.prompt+' → <b>'+t.answer+'</b></p>').join('')+
  '<div class="row">'+btn('Home','Home')+btn('learn:'+suggest(db.lessons.filter(r=>r.id===lesson.id)),suggest(db.lessons.filter(r=>r.id===lesson.id))==='type'?'Next · Writing':'Next · Choice')+
  (missed.length?btn('lessonRetry','Retry missed →','primary'):'')+'</div></section>')
@@ -1368,19 +1429,19 @@ function mountSearch(){
 let drill
 function numberSetup(){
  const last=db.numbers?.[0]
- render('<section class="panel">'+title('Los números · 5 questions','Numbers 0–100')+
+ render('<section class="panel">'+title('Los números · 5 questions · '+practiceXP.numbers+' XP','Numbers 0–100')+
  '<p>Spell a number in Spanish or listen and enter the digits. You can retry tricky numbers at the end.</p>'+
  '<label>Choose your range <select id="range"><option value="0,20">0–20</option><option value="21,50">21–50</option><option value="51,100">51–100</option><option value="0,100">0–100</option></select></label>'+
  '<div class="row">'+btn('drill:write','Spelling →','primary')+btn('drill:listen',icon('sound')+' Listening','choiceMode')+'</div>'+
  (last?'<p>Last round · '+last.score+' / '+last.size+' correct</p>':'')+
  '<details><summary>Number guide</summary><div class="guide">'+Array.from({length:101},(_,n)=>'<span>'+n+' · '+numberText(n)+'</span>').join('')+'</div></details></section>')
 }
-function startRound(mode,list){
+function startRound(mode,list,retry=false){
  if(!list){
    const [a,b]=$('#range').value.split(',').map(Number)
    list=shuffled(Array.from({length:b-a+1},(_,i)=>i+a)).slice(0,5)
  }
- drill={mode,list,i:0,missed:[],accents:[]}
+ drill={mode,list,retry,i:0,missed:[],accents:[]}
  numberQuestion()
 }
 function numberQuestion(){
@@ -1408,8 +1469,8 @@ function roundEnd(){
  const {mode,list,missed,accents}=drill
  const record={date:day(),mode,size:list.length,score:list.length-missed.length,missed,accents}
  db.numbers=[record,...db.numbers||[]].slice(0,20)
- save()
- render('<section class="panel">'+title('Numbers · '+(mode==='write'?'Spelling':'Listening'),record.score+' of '+record.size+' correct')+
+ const earned=saveResult(!drill.retry&&list.length===5?'numbers':null,record.date)
+ render('<section class="panel">'+title('Numbers · '+(mode==='write'?'Spelling':'Listening'),record.score+' of '+record.size+' correct')+earned+
  (missed.length?'<p>Revisit · '+missed.map(numberText).join(', ')+'</p>':'')+
  (accents.length?'<p>Watch the accents · '+accents.map(numberText).join(', ')+'</p>':'')+
  '<div class="row">'+btn('numbers','New round')+btn('Home','Home')+((missed.length+accents.length)?btn('repeatNumbers','Retry these →','primary'):'')+'</div></section>')

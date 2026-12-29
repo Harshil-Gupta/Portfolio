@@ -100,7 +100,12 @@ export function createAccount(switchStore,load=connect){
    element('profileInfo').textContent=[session.profile?.profession,session.profile?.level].filter(Boolean).join(' · ')
    element('monogram').textContent=Array.from(name.trim())[0]?.toUpperCase()||'H'
    element('saveProfile').disabled=working||!session.revision
-   element('accountXP').textContent=session.store.data.xp
+   const xp=session.store.data.xp
+   const tier=element('accountTier')
+   if(tier.dataset.xp!==String(xp)){
+     tier.innerHTML=view.tierCard(xp)
+     tier.dataset.xp=String(xp)
+   }
    element('accountMissions').textContent=session.store.data.visited.length
    element('accountPaused').textContent=session.store.data.paused.length
  }
@@ -137,7 +142,7 @@ export function createAccount(switchStore,load=connect){
        '<datalist id="professions"><option value="Student"></option><option value="Teacher"></option></datalist>'+
        '<div id="studentLevel" hidden><label for="level">Grade or level (optional)</label><input id="level" maxlength="40" placeholder="Grade 6"></div>'+
        '<button id="saveProfile" class="primary">Save profile</button><span id="profileStatus" role="status"></span></form></details>'+
-       '<dl class="profileTotals"><div><dt>Total XP</dt><dd id="accountXP"></dd></div><div><dt>Completed</dt><dd id="accountMissions"></dd></div><div><dt>In progress</dt><dd id="accountPaused"></dd></div></dl>'+
+       '<div id="accountTier"></div><dl class="profileTotals"><div><dt>Completed</dt><dd id="accountMissions"></dd></div><div><dt>In progress</dt><dd id="accountPaused"></dd></div></dl>'+
        '<div class="row"><button class="primary" data-do="Progress">View progress</button><button class="choiceMode" data-do="Practice">Practise</button></div>'+
        '<h2>Progress sync</h2><p id="syncState" role="status"></p><div class="row"><button id="syncNow" class="choiceMode"></button><button data-do="Progress" class="textAction">Backups and restore</button></div>'+
        '<p class="accountMessage" role="status"></p><h2>Account access</h2>'+

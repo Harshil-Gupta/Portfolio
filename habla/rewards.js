@@ -1,3 +1,69 @@
+// Only XP is persisted. Restores and cloud updates derive the tier from that total.
+export const practiceTiers=[
+ {name:'Starter',min:0},{name:'Bronze',min:40},{name:'Silver',min:120},
+ {name:'Gold',min:300},{name:'Platinum',min:600},{name:'Diamond',min:1000}
+]
+export const practiceXP={mission:40,lesson:10,numbers:10,mock:80}
+export function xpTier(xp){
+ const i=practiceTiers.findLastIndex(t=>xp>=t.min)
+ const current=practiceTiers[i],next=practiceTiers[i+1]
+ return {current,next,remaining:next?next.min-xp:0}
+}
+export function awardPractice(data,activity,date){
+ const previous=data.xp
+ data.xp+=Math.min(practiceXP[activity],Number.MAX_SAFE_INTEGER-previous)
+ if(!data.days.includes(date))data.days.push(date)
+ return {earned:data.xp-previous,promoted:xpTier(previous).current!==xpTier(data.xp).current}
+}
+
+// Local calendar components keep daylight saving changes out of day counts.
+export function practiceRecords(data,now=new Date()){
+ const ordinal=(y,m,d)=>Date.UTC(y,m-1,d)/86400000
+ const today=ordinal(now.getFullYear(),now.getMonth()+1,now.getDate())
+ const monday=n=>n-((new Date(n*86400000).getUTCDay()+6)%7)
+ const dates=new Set()
+ for(const date of data.days){
+   const n=ordinal(...date.split('-').map(Number))
+   if(n<=today)dates.add(n)
+ }
+ const weeks=new Map()
+ let bestWeek=0,bestStreak=0
+ for(const n of dates){
+   const start=monday(n)
+   const count=(weeks.get(start)||0)+1
+   weeks.set(start,count)
+   bestWeek=Math.max(bestWeek,count)
+   if(dates.has(n-1))continue
+   let length=1
+   while(dates.has(n+length))length++
+   bestStreak=Math.max(bestStreak,length)
+ }
+ const start=monday(today)
+ const week=Array.from({length:7},(_,i)=>dates.has(start+i))
+ const missions=data.visited.length
+ const badges=[
+   ['First steps','Finish a speaking mission',missions>=1],
+   ['Explorer','Finish 5 different missions',missions>=5],
+   ['Regular','Practise on 10 different days',dates.size>=10],
+   ['On a roll','Practise 3 days in a row',bestStreak>=3],
+   ['Seven in a row','Practise 7 days in a row',bestStreak>=7],
+   ['Monthly streak','Practise 30 days in a row',bestStreak>=30]
+ ]
+ return {today,week,weekday:today-start,weekCount:weeks.get(start)||0,bestWeek,bestStreak,badges}
+}
+
+export function revisionLesson(history){
+ const seen=new Set()
+ let pick
+ for(const row of history){
+   if(row.retry||row.size!==5||seen.has(row.id))continue
+   seen.add(row.id)
+   if(!pick||row.score<pick.score)pick=row
+   if(seen.size===5)break
+ }
+ return pick
+}
+
 // Short synthesized UI sound. No recording, network or music assets.
 let audio
 const pref='habla:feedback-muted'
