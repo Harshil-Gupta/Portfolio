@@ -1,0 +1,7 @@
+exclude:
+  - src
+  - review
+  - README.md
+  - node_modules
+  - .audit
+  - .github

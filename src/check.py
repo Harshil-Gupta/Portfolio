@@ -6,6 +6,7 @@ from xml.etree import ElementTree
 import json
 import posixpath
 import content as c
+import seo
 import re
 
 class Lint(HTMLParser):
@@ -20,7 +21,10 @@ class Lint(HTMLParser):
         assert not self.stack, self.stack
         assert text.count('<h1>') == 1, file
         self.url = re.search('<link rel="canonical" href="([^"]+)"', text)[1]
-        json.loads(re.search('application/ld\\+json">(.*?)</script>', text)[1])
+        graph = json.loads(re.search('application/ld\\+json">(.*?)</script>', text)[1])['@graph']
+        assert any(node.get('url') == self.url and node.get('isPartOf') for node in graph), file
+        self.title = re.search('<title>(.+?)</title>', text)[1]
+        self.description = re.search('<meta name="description" content="([^"]+)"', text)[1]
 
     def handle_starttag(self, tag, pairs):
         attrs = dict(pairs)
@@ -63,12 +67,18 @@ for file, target in legacy.items():
     text = Path(file).read_text('utf8')
     assert f'href="{target}"' in text and f'url={target}' in text and 'location.hash' in text
 urls = [n.text for n in ElementTree.parse('sitemap.xml').findall('.//{*}loc')]
-demo = pages['index.html'].url+'prove-it-solana/'
-assert demo in urls and Path('prove-it-solana/index.html').is_file()
-habla = pages['index.html'].url+'habla/'
-guest = Path('habla/index.html').read_text(encoding='utf8')
-assert f'<link rel="canonical" href="{habla}">' in guest and 'noindex' not in guest.lower()
-assert sorted(urls) == sorted([page.url for page in pages.values()]+[demo, habla])
+base = pages['index.html'].url
+expected = [page.url for page in pages.values()]
+for route in ('prove-it-solana/', 'habla/', 'recover/'):
+    html = Path(route+'index.html').read_text('utf8')
+    assert f'<link rel="canonical" href="{base}{route}"' in html and 'noindex' not in html.lower()
+    expected.append(base+route)
+assert sorted(urls) == sorted(expected)
+assert f'Sitemap: {base}sitemap.xml' in Path('robots.txt').read_text('utf8')
+assert len({page.title for page in pages.values()}) == len(pages)
+assert len({page.description for page in pages.values()}) == len(pages)
+for _, link in seo.credentials:
+    assert urlsplit(link) in pages['index.html'].links
 count = 0
 external = set()
 for file, page in pages.items():

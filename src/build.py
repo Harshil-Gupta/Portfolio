@@ -6,6 +6,7 @@ from html import escape
 from pathlib import Path
 from string import Template
 import content as c
+import seo
 from journal import dashboard
 
 custom = '--domain' in sys.argv or (Path('CNAME').is_file() and Path('CNAME').read_text().strip() == 'harshilgupta.si')
@@ -28,12 +29,12 @@ def page(file, title, description, body, legacy=None):
     root = '/'.join(['..']*file.count('/')) or '.'
     urls.append(url)
     image = base+'images/'+('aura-talk-thumbnail.jpg' if file=='aura/index.html' else 'portfolio-social.jpg')
-    person = {'@type':'Person','name':'Harshil Gupta','url':base,'jobTitle':'AI Engineer',
-              'worksFor':{'@type':'Organization','name':'Salesforce'},'sameAs':[u for _,u in c.profiles[:-1]]}
-    schema = person if home else {'@type':'Article','headline':title,'mainEntityOfPage':url,'author':person}
-    schema.update({'@context':'https://schema.org','image':image})
+    title,description=seo.summaries.get(file,(title,description))
+    schema=seo.structured_data(base,url,title,description,image)
+    image_alt='Salesforce AIOps talk at KubeCon' if file=='aura/index.html' else 'Harshil Gupta, AI engineer and independent researcher'
     save(file, Template(source('layout')).substitute(title=escape(title),description=escape(description),
-        url=url,kind='website' if home else 'article',image=image, schema=json.dumps(schema),
+        url=url,image_alt=image_alt,kind='website' if home or file=='research/index.html' else 'article',
+        image=image, schema=json.dumps(schema),
         root=root,home='' if home else root+'/',style='' if home else 'reading',body=body))
     if legacy:
         target = file.removesuffix('index.html')
@@ -157,11 +158,11 @@ body = Template(source('home')).substitute(
     code=links([('Legacy Vault',c.github+'/consolidated-platform'),('EcoEquity',c.github+'/EcoEquity')]),
     games=links([('Midnight · Lost &amp; Found','https://www.roblox.com/games/120857196982614/Midnight-Lost-Found'),('Shaadi Shift','https://www.roblox.com/games/82749769294199/Shaadi-Shift-Indian-Wedding-Game')]),
     paper=links([('EEG-based emotion recognition',c.github+'/EmotionRecognition/blob/main/Springer%20Journal%20Paper.pdf'),('Google Scholar',c.scholar)]),
-    profiles=links(c.profiles), form=source('form'))
+    credentials=seo.credentials_html(), profiles=links(c.profiles), form=source('form'))
 page('index.html','Harshil Gupta | AI Engineer & Independent Researcher','AI agents at Salesforce and independent research on evaluation, reinforcement learning environments and verifiable rewards.',body)
 for i,t in enumerate(c.topics,1):
     topic(i,t)
-urls.append(base+'prove-it-solana/')
-urls.append(base+'habla/')
+urls.extend([base+'prove-it-solana/',base+'habla/',base+'recover/'])
+save('robots.txt', 'User-agent: *\nAllow: /\n\nSitemap: '+base+'sitemap.xml')
 save('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+
      ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls)+'</urlset>')

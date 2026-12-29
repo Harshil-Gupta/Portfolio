@@ -211,6 +211,7 @@ h3,
   text-wrap: balance;
 }
 .intro h1 {
+  text-transform: uppercase;
   font-size: min(11.35vw, 194px);
   line-height: 0.855;
   letter-spacing: -0.036em;
@@ -470,6 +471,30 @@ details > a {
 .job p {
   max-width: 43em;
   margin-top: 18px;
+}
+.credentials {
+  margin: 26px 0;
+  border-bottom: 1px solid var(--line);
+}
+.credentials a {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 20px;
+  padding: 20px 0;
+  border-top: 1px solid var(--line);
+}
+.credentials span:first-child {
+  color: var(--paper);
+  font-size: clamp(20px, 2vw, 30px);
+  letter-spacing: -0.025em;
+}
+.credentials span:last-child {
+  font: 14px var(--mono);
+}
+.credentials a:hover span:first-child {
+  color: var(--ink);
 }
 #about p {
   max-width: 31em;
