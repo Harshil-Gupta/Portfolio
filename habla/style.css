@@ -104,7 +104,8 @@ small,footer{display:block;color:var(--muted);font-size:var(--small)}
 .identity span{color:var(--muted)}
 #monogram{display:grid;place-items:center;flex:none;width:3.6rem;aspect-ratio:1;border-radius:50%;background:var(--wash);color:var(--accent);font:italic 2.2rem var(--display)}
 #renameProfile{display:grid;gap:var(--s3);justify-items:start;margin-block:var(--s3)}
-#nickname{min-width:0;width:min(100%,26rem)}
+#renameProfile input,#studentLevel{min-width:0;width:min(100%,26rem)}
+#studentLevel:not([hidden]){display:grid;gap:var(--s3)}
 .profileTotals{display:flex;gap:var(--s5);margin-block:var(--s5);flex-wrap:wrap}
 .profileTotals div{flex:1 0 auto}
 .profileTotals dt{font-size:var(--small);color:var(--muted)}

@@ -25,14 +25,19 @@ async function connect(){
      onExpired:expire=>a.onAuthStateChanged(auth,current=>{
        if(current?.uid!==user.uid)expire()
      }),
-     rename:name=>a.updateProfile(user,{displayName:name}),
+     edit:(previous,profile)=>f.runTransaction(db,async tx=>{
+       const saved=(await tx.get(ref)).data()
+       if(!saved||!sameProfile(saved.profile,previous))throw Error('profile-conflict')
+       if(sameProfile(saved.profile,profile))return
+       tx.update(ref,{profile})
+     }),
      read:async()=>(await f.getDocFromServer(ref)).data(),
      watch:(receive,error)=>f.onSnapshot(ref,{includeMetadataChanges:true},doc=>{
        if(!doc.metadata.hasPendingWrites&&!doc.metadata.fromCache)receive(doc.data())
      },error),
      write:(revision,snapshot)=>f.runTransaction(db,async tx=>{
        const next=nextProgress((await tx.get(ref)).data(),revision,snapshot)
-       if(next)tx.set(ref,next)
+       if(next)tx.set(ref,next,{merge:true})
      }),
      logout:()=>auth.currentUser?.uid===user.uid?a.signOut(auth):Promise.resolve(),
      async remove(){
@@ -57,6 +62,9 @@ function isolatedStore(snapshot){
  return store
 }
 
+function sameProfile(a,b){
+ return ['name','profession','level'].every(k=>a?.[k]===b?.[k])
+}
 export function createAccount(switchStore,load=connect){
  let login,loading,session,panel,guest,working=false,message='',view
  const channel=typeof BroadcastChannel==='function'?new BroadcastChannel('habla-signout'):null
@@ -87,8 +95,11 @@ export function createAccount(switchStore,load=connect){
    element('syncState').textContent=status()
    element('syncNow').disabled=working||!!session.sending
    element('syncNow').textContent=session.conflict?'Load cloud copy':session.pending?'Retry sync':'Sync now'
-   element('displayName').textContent=session.user.name
-   element('monogram').textContent=Array.from(session.user.name.trim())[0]?.toUpperCase()||'H'
+   const name=session.profile?.name||session.user.name
+   element('displayName').textContent=name
+   element('profileInfo').textContent=[session.profile?.profession,session.profile?.level].filter(Boolean).join(' · ')
+   element('monogram').textContent=Array.from(name.trim())[0]?.toUpperCase()||'H'
+   element('saveProfile').disabled=working||!session.revision
    element('accountXP').textContent=session.store.data.xp
    element('accountMissions').textContent=session.store.data.visited.length
    element('accountPaused').textContent=session.store.data.paused.length
@@ -108,8 +119,8 @@ export function createAccount(switchStore,load=connect){
      guest=store
      panel.innerHTML='<p class="accountIntro">'+(signup?'Keep your Spanish practice with you. Save completed missions and continue on another device.':'Pick up where you left off. Sign in with the Google account you used for Habla.')+'</p>'+
        '<p><strong>Public preview for adults</strong></p>'+
-       '<small>Google shares your name and email. Firebase saves progress until you delete your account in Profile, even after the preview ends. Delete it before the link expires. Students can continue as guests.</small>'+
-       '<label><input type="checkbox" id="adultPreview"> I’m an adult tester. I’ll use fictional answers only.</label>'+
+       '<small>Google shares your name and email. Firebase stores progress and any profile details you add until you delete your account in Profile. Students can continue as guests.</small>'+
+       '<label><input type="checkbox" id="adultPreview"> I confirm I’m an adult and agree to use only fictional details in my answers.</label>'+
        '<button class="primary" id="googleLogin" disabled>Continue with Google</button>'+
        '<button class="textAction" data-do="Account'+(signup?'':':signup')+'">'+(signup?'Already joined? Sign in':'New to Habla? Create an account')+'</button>'+
        '<p class="accountMessage" role="status"></p>'+
@@ -120,7 +131,12 @@ export function createAccount(switchStore,load=connect){
      element('adultPreview').onchange=e=>{if(e.target.checked)prepare();paint()}
    }else{
      panel.innerHTML='<div class="identity"><b id="monogram" aria-hidden="true"></b><div><h2 id="displayName"></h2><span id="accountEmail"></span></div></div>'+
-       '<details><summary>Edit display name</summary><form id="renameProfile"><label for="nickname">Name shown in Habla</label><input id="nickname" autocomplete="nickname" maxlength="40" required><button class="choiceMode">Save name</button></form></details>'+
+       '<p id="profileInfo"></p><details><summary>Edit profile</summary><form id="renameProfile">'+
+       '<label for="nickname">Display name</label><input id="nickname" autocomplete="nickname" maxlength="40" required>'+
+       '<label for="profession">Profession (optional)</label><input id="profession" list="professions" maxlength="60" placeholder="Student, teacher or another profession">'+
+       '<datalist id="professions"><option value="Student"></option><option value="Teacher"></option></datalist>'+
+       '<div id="studentLevel" hidden><label for="level">Grade or level (optional)</label><input id="level" maxlength="40" placeholder="Grade 6"></div>'+
+       '<button id="saveProfile" class="primary">Save profile</button><span id="profileStatus" role="status"></span></form></details>'+
        '<dl class="profileTotals"><div><dt>Total XP</dt><dd id="accountXP"></dd></div><div><dt>Completed</dt><dd id="accountMissions"></dd></div><div><dt>In progress</dt><dd id="accountPaused"></dd></div></dl>'+
        '<div class="row"><button class="primary" data-do="Progress">View progress</button><button class="choiceMode" data-do="Practice">Practise</button></div>'+
        '<h2>Progress sync</h2><p id="syncState" role="status"></p><div class="row"><button id="syncNow" class="choiceMode"></button><button data-do="Progress" class="textAction">Backups and restore</button></div>'+
@@ -130,17 +146,44 @@ export function createAccount(switchStore,load=connect){
        '<button id="logout" class="choiceMode">Sign out</button>'+
        '<details><summary>Delete my account</summary><p>Remove your Habla login and all synced progress. This cannot be undone. Your Google account stays intact.</p><button id="removeAccount" class="reset">Delete Habla account</button></details>'
      element('accountEmail').textContent=session.user.email||''
-     element('nickname').value=session.user.name.slice(0,40)
+     const form=element('renameProfile')
+     const job=element('profession'),level=element('level')
+     const student=()=>job.value.trim().toLowerCase()==='student'
+     const showLevel=()=>{element('studentLevel').hidden=!student()}
+     job.oninput=showLevel
+     const active=session
+     let previous
+     active.fillProfile=()=>{
+       if(!form.isConnected)return
+       previous=active.profile
+       element('nickname').value=(previous?.name||active.user.name).slice(0,40)
+       job.value=previous?.profession||''
+       level.value=previous?.level||''
+       showLevel()
+       active.editing=false
+     }
+     active.fillProfile()
+     form.oninput=()=>{active.editing=true;element('profileStatus').textContent=''}
      element('renameProfile').onsubmit=e=>{
        e.preventDefault()
        const name=element('nickname').value.trim()
-       if(!name||name.length>40||/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(name)){message='Enter a name of 1–40 characters.';paint();return}
+       const profile={name,profession:student()?'Student':job.value.trim(),level:student()?level.value.trim():''}
+       const note=element('profileStatus')
+       if(!name||name.length>40||profile.profession.length>60||profile.level.length>40||
+         Object.values(profile).some(v=>/[\u0000-\u001f\u202a-\u202e\u2066-\u2069]/.test(v))){
+         note.textContent='Check your display name and remove unsupported characters.';return
+       }
        const s=session
        busy(async()=>{
-         await s.user.rename(name)
+         try{await s.user.edit(previous,profile)}
+         catch(error){
+           note.textContent=error.message==='profile-conflict'?'Profile changed elsewhere. Reopen Profile to review the latest details.':'Profile not saved. Check your connection and try again.'
+           return
+         }
          if(session!==s)return
-         s.user.name=name
-         message='Display name saved.'
+         s.profile=profile
+         s.fillProfile()
+         note.textContent='Profile saved.'
        })
      }
      element('syncNow').onclick=syncNow
@@ -182,13 +225,18 @@ export function createAccount(switchStore,load=connect){
          store=isolatedStore(local)
        }
      }
-     const s=session={user,store,revision:saved?.revision??0,last:saved?.snapshot}
+     const s=session={user,store,profile:saved?.profile,revision:saved?.revision??0,last:saved?.snapshot}
      s.stopAuth=user.onExpired(()=>{if(session===s&&!s.deleting)leave(s)})
      panel=null
      switchStore(store)
      if(saved)watch(s)
      else save(store.data)
    }catch(error){session?.stop?.();session?.stopAuth?.();session=null;await user.logout();throw error}
+ }
+ function receiveProfile(s,saved){
+   if(saved.revision<s.revision||sameProfile(s.profile,saved.profile))return
+   s.profile=saved.profile
+   if(!s.editing)s.fillProfile?.()
  }
  function watch(s){
    s.stop?.()
@@ -201,6 +249,7 @@ export function createAccount(switchStore,load=connect){
      }
      try{
        validate(saved)
+       receiveProfile(s,saved)
        if(saved.revision>s.revision){
          s.remote=saved
          applyRemote()
@@ -237,6 +286,7 @@ export function createAccount(switchStore,load=connect){
      if(saved){
        validate(saved)
        if(saved.revision<s.revision)throw Error('Old revision')
+       receiveProfile(s,saved)
        if(saved.revision>s.revision)s.remote=saved
        if(s.conflict&&saved.revision>s.revision){s.pending=null;s.conflict=false;s.invalid=false}
      }
