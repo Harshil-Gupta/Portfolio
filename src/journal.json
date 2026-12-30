@@ -1,6 +1,122 @@
 {
-  "revision": "8905a36213a3a9b7ca96ea97a3c8f93f9369ad4f",
+  "revision": "b19304fcfb689a04ffb7e8da56a033768dc65cba",
   "days": [
+    {
+      "day": "2026-12-31",
+      "title": "Which tasks did agents never solve?",
+      "finding": "GPT-5.2 and Gemini 3 Flash each solved 59 of 114 retail tasks on all four attempts. But GPT-5.2 missed four tasks every time, compared with ten for Gemini. I reconstructed the distribution from five public τ²-bench submissions.",
+      "limits": "These are benchmark simulations. The counts cannot separate model behavior from changes in the simulated user or environment. I could not verify historical scoring settings or retrieve the 60 selected transcripts. Whether customers gave consent remains unknown.",
+      "question": "On tasks 30–32, did the customer approve the specific items and orders before each update? The three tasks are variants of one scenario.",
+      "source": "research/retail-reliability.md",
+      "record": "research/retail_bounds.py",
+      "report": [
+        [
+          "How often did each submission succeed?",
+          [
+            "Submission",
+            "Never",
+            "1–3 times",
+            "All 4"
+          ],
+          [
+            [
+              "Claude Opus 4.5",
+              "3",
+              "52",
+              "59"
+            ],
+            [
+              "Claude Sonnet 4.5",
+              "6",
+              "63",
+              "45"
+            ],
+            [
+              "Gemini 3 Flash",
+              "10",
+              "45",
+              "59"
+            ],
+            [
+              "GPT-5.2",
+              "4",
+              "51",
+              "59"
+            ],
+            [
+              "Qwen3.5 397B A17B Think",
+              "3",
+              "43",
+              "68"
+            ],
+            [
+              "Total",
+              "26",
+              "254",
+              "290"
+            ]
+          ],
+          "Across 2,280 attempts, 254 of 570 model–task pairs (44.6%) had both successes and failures. A team choosing an agent may care about tasks that consistently fail as much as tasks that consistently pass."
+        ],
+        [
+          "How I recovered the counts",
+          [
+            "Passes in four attempts",
+            "Model–task pairs"
+          ],
+          [
+            [
+              "0",
+              "26"
+            ],
+            [
+              "1",
+              "32"
+            ],
+            [
+              "2",
+              "58"
+            ],
+            [
+              "3",
+              "164"
+            ],
+            [
+              "4",
+              "290"
+            ]
+          ],
+          "I used the published probability of passing all attempts in samples of one, two, three and four trials. A task with three successes passes three of six possible pairs and one of four possible triples. Working backwards from four successes recovered counts that reproduce all 20 reported percentages after rounding."
+        ],
+        [
+          "Can a passing score establish customer consent?",
+          [
+            "Reference updates",
+            "Tasks",
+            "Possible passes"
+          ],
+          [
+            [
+              "One or more",
+              "68",
+              "887–1,299"
+            ],
+            [
+              "Multiple (subset)",
+              "29",
+              "242–580"
+            ]
+          ],
+          "Of 114 retail tasks, 104 include a database update in the reference solution. On 68, the reviewed scoring path has no active language check. I bounded how many of the 1,800 passes fall there by assigning the lowest and highest possible success counts after fixing four known task totals. The ranges measure scoring coverage. They do not count unauthorized actions."
+        ],
+        [
+          "What the difference looks like",
+          [],
+          [],
+          "In task 31, the customer wants to cancel the boots and keep the kettle. If that is impossible, the order should stay intact. In task 32, the customer wants both cancelled. A reviewer needs to see what the agent proposed and what the customer approved before the order changed."
+        ]
+      ]
+    },
     {
       "day": "2026-12-30",
       "title": "What does it cost an agent to solve a task?",
