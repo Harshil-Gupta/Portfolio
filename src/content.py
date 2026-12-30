@@ -15,7 +15,7 @@ projects = [
  ('AURA','Production · Salesforce','When checkout slows down, how can an engineer tell which change caused it?',
  'AURA helps 10+ Salesforce teams investigate Kubernetes incidents and has reduced on-call time by 43%. I built the infrastructure graph and the LLM judges that challenge each proposed cause against the evidence.',
  'TypeScript · Mastra · MCP · Neo4j','aura','aura',[('Team talk','https://www.youtube.com/watch?v=k4b3m1pFbUM')]),
- ('Frontier AI Research','Independent · Paused','Does a better score in one environment translate into better decisions elsewhere?',
+ ('Frontier AI Research','Independent · Evaluation studies','Does a better score in one environment translate into better decisions elsewhere?',
  'If a booking request times out, should an agent try again? In my simulation, rewarding any booking encouraged retries that could double-book a slot. I published the code and the conditions that changed the result.',
  'Simulation · Verifiable rewards · Evaluation','transfer','research',[('Booking experiment',research_repo+'/blob/main/experiments/transfer-results.md'),('GitHub',research_repo)]),
  ('Hisaab AI','Prototype','How can a spoken instruction become a business transaction the owner can check?',
@@ -52,7 +52,7 @@ topics = [
 ]
 jobs = [
  ('Dec 2025 — Present','Salesforce','AI Engineer / Senior Software Engineer · Bengaluru','I helped split a single troubleshooting agent into parallel investigations. I built a graph covering roughly 300 infrastructure node types and automated weekly feedback reports, saving 4–6 hours a week.'),
- ('Dec 2026 · Paused','Independent research','AI researcher','I study how the choice of training environment affects agent behavior. In a four-game comparison, one fallback choice accounted for the entire apparent advantage. The comparison left the broader question open.'),
+ ('Dec 2026 · Ongoing','Independent research','AI researcher','I study how the choice of training environment affects agent behavior. In a four-game comparison, one fallback choice accounted for the entire apparent advantage. The comparison left the broader question open.'),
  ('Jul 2023 — Nov 2025','NatWest Group','Software Engineer → Senior Software Engineer · Gurugram','I built AWS infrastructure that processed 1 TB a day. CloudWatch monitoring cut incident response time for Kafka pipelines by 65%. I also migrated Oracle data to S3 and tuned EMR, cutting storage costs by up to 25% and compute costs by nearly 40%. I was promoted in April 2025.'),
  ('Jun — Aug 2022','Royal Bank of Scotland','Machine Learning and Operations Intern · Gurugram','I contributed deployment pipelines and monitoring scripts for a model that analyzed customer conversations. I also gathered labeled examples for validation.'),
  ('Contract · Remote','Alignerr','AI Evaluator / Trainer','I reviewed model responses for factual accuracy, tested generated code for correctness and checked whether agents used tools as the task required. I also labeled examples for training.')]

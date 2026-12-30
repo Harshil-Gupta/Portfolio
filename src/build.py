@@ -91,10 +91,10 @@ def project(n, item):
                       '<div class="links">'+links([('Experiment register',c.research_repo+'/blob/main/experiments/README.md'),('Google Scholar',c.scholar)])+'</div>')
         else:
             detail = source(route)
-        intro = ('<p>In a booking simulation, a timeout sometimes hid a successful reservation. '
-                 'Across 100 random seeds, the agent learned to check before retrying only when '
-                 'the simulator allowed that hidden success and the reward required exactly one booking. '
-                 'This was a one-step decision experiment. Whether the result carries over to language agents remains open.</p>'
+        intro = ('<p>I study how to tell when an AI agent has actually improved. '
+                 'If a booking request times out, an agent can get a perfect score for trying again '
+                 'and still leave you with two reservations. I test what our scores miss so engineers '
+                 'can make better decisions about which agents to ship.</p>'
                  if route=='research' else f'<p>{role}</p>\n        <p class="stack">{tools}</p>')
         page(path+'index.html',title+' | Harshil Gupta',question,f"""
         <article><a href="../#projects">← Selected work</a>

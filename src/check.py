@@ -49,19 +49,22 @@ assert len(pages) == len(routes)
 for route in routes:
     assert pages[route+'index.html'].url == pages['index.html'].url+route
 journal = json.loads(Path('src/journal.json').read_text('utf8'))
-files = journal['files']
-assert files and len(files) == len(set(files))
-assert all(entry['source'] in files for entry in journal['days'])
-assert all('dashboard/'+entry['day']+'.md' in files for entry in journal['days'])
-assert 'dashboard/report.md' in files
 rendered = Path('research/index.html').read_text('utf8')
-assert sorted(re.findall('data-file="([^"]+)"', rendered)) == sorted(files)
+assert 'data-file=' not in rendered and 'data-offline=' not in rendered
+assert 'files' not in journal
+assert re.fullmatch('[a-f0-9]{40}', journal['revision'])
 days = [entry['day'] for entry in journal['days']]
 assert days and days == sorted(set(days), reverse=True)
-for day in days:
+allowed = {'research/terminal-bench-checks.md', 'research/curriculum-evidence.md',
+           'research/terminal_cost_provenance.py'}
+for entry in journal['days']:
+    day = entry['day']
     assert 'day-'+day in pages['research/index.html'].ids
-    assert any(link.path.endswith('/dashboard/'+day+'.md') for link in pages['research/index.html'].links)
-assert journal['revision']+'/dashboard/index.html' in Path('research/index.html').read_text('utf8')
+    assert rendered.count('aria-controls="day-'+day+'"') == 1
+    for field in ['source', 'record']:
+        if field in entry:
+            assert entry[field] in allowed
+            assert c.research_repo+'/blob/'+journal['revision']+'/'+entry[field] in rendered
 legacy = {'aura.html':'aura/', **{'research-'+t[0]+'.html':'research/'+t[0]+'/' for t in c.topics}}
 for file, target in legacy.items():
     text = Path(file).read_text('utf8')
