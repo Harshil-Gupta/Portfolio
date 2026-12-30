@@ -42,13 +42,23 @@
 @media(max-width:560px){#dashboard table{font-size:.81rem}#dashboard th,#dashboard td{padding:.6rem .42rem}#dashboard .study summary{font-size:1rem}}
 </style><section id="dashboard" aria-labelledby="journal-heading">
       <div class="journal-head"><h2 id="journal-heading">Research journal</h2>
-      <small>5 days · 11 sections</small></div>
+      <small>6 days · 15 sections</small></div>
       <div class="journal-controls" hidden>
-        <div role="group" aria-label="Research days"><button type="button" aria-controls="day-2026-12-30">30 Dec</button><button type="button" aria-controls="day-2026-12-29">29 Dec</button><button type="button" aria-controls="day-2026-12-28">28 Dec</button><button type="button" aria-controls="day-2026-12-27">27 Dec</button><button type="button" aria-controls="day-2026-12-26">26 Dec</button></div>
+        <div role="group" aria-label="Research days"><button type="button" aria-controls="day-2026-12-31">31 Dec</button><button type="button" aria-controls="day-2026-12-30">30 Dec</button><button type="button" aria-controls="day-2026-12-29">29 Dec</button><button type="button" aria-controls="day-2026-12-28">28 Dec</button><button type="button" aria-controls="day-2026-12-27">27 Dec</button><button type="button" aria-controls="day-2026-12-26">26 Dec</button></div>
         <input type="search" aria-label="Search daily summaries" placeholder="Search reports">
       </div>
       <p class="results" role="status"></p>
-      <article class="entry" id="day-2026-12-30">
+      <article class="entry" id="day-2026-12-31">
+          <small><time datetime="2026-12-31">31 Dec 2026</time> · 4 sections</small>
+          <h3>Which tasks did agents never solve?</h3>
+          <div class="finding">GPT-5.2 and Gemini 3 Flash each solved 59 of 114 retail tasks on all four attempts. But GPT-5.2 missed four tasks every time, compared with ten for Gemini. I reconstructed the distribution from five public τ²-bench submissions.</div>
+          <h4 class="breakdown-title">Report breakdown</h4><details class="study" open><summary>How often did each submission succeed?</summary><div class="scroll-table" role="region" aria-label="How often did each submission succeed?" tabindex="0"><table><thead><tr><th scope="col">Submission</th><th scope="col">Never</th><th scope="col">1–3 times</th><th scope="col">All 4</th></tr></thead><tbody><tr><th scope="row">Claude Opus 4.5</th><td>3</td><td>52</td><td>59</td></tr><tr><th scope="row">Claude Sonnet 4.5</th><td>6</td><td>63</td><td>45</td></tr><tr><th scope="row">Gemini 3 Flash</th><td>10</td><td>45</td><td>59</td></tr><tr><th scope="row">GPT-5.2</th><td>4</td><td>51</td><td>59</td></tr><tr><th scope="row">Qwen3.5 397B A17B Think</th><td>3</td><td>43</td><td>68</td></tr><tr><th scope="row">Total</th><td>26</td><td>254</td><td>290</td></tr></tbody></table></div><p>Across 2,280 attempts, 254 of 570 model–task pairs (44.6%) had both successes and failures. A team choosing an agent may care about tasks that consistently fail as much as tasks that consistently pass.</p></details><details class="study"><summary>How I recovered the counts</summary><div class="scroll-table" role="region" aria-label="How I recovered the counts" tabindex="0"><table><thead><tr><th scope="col">Passes in four attempts</th><th scope="col">Model–task pairs</th></tr></thead><tbody><tr><th scope="row">0</th><td>26</td></tr><tr><th scope="row">1</th><td>32</td></tr><tr><th scope="row">2</th><td>58</td></tr><tr><th scope="row">3</th><td>164</td></tr><tr><th scope="row">4</th><td>290</td></tr></tbody></table></div><p>I used the published probability of passing all attempts in samples of one, two, three and four trials. A task with three successes passes three of six possible pairs and one of four possible triples. Working backwards from four successes recovered counts that reproduce all 20 reported percentages after rounding.</p></details><details class="study"><summary>Can a passing score establish customer consent?</summary><div class="scroll-table" role="region" aria-label="Can a passing score establish customer consent?" tabindex="0"><table><thead><tr><th scope="col">Reference updates</th><th scope="col">Tasks</th><th scope="col">Possible passes</th></tr></thead><tbody><tr><th scope="row">One or more</th><td>68</td><td>887–1,299</td></tr><tr><th scope="row">Multiple (subset)</th><td>29</td><td>242–580</td></tr></tbody></table></div><p>Of 114 retail tasks, 104 include a database update in the reference solution. On 68, the reviewed scoring path has no active language check. I bounded how many of the 1,800 passes fall there by assigning the lowest and highest possible success counts after fixing four known task totals. The ranges measure scoring coverage. They do not count unauthorized actions.</p></details><details class="study"><summary>What the difference looks like</summary><p>In task 31, the customer wants to cancel the boots and keep the kettle. If that is impossible, the order should stay intact. In task 32, the customer wants both cancelled. A reviewer needs to see what the agent proposed and what the customer approved before the order changed.</p></details>
+          <div class="observations">
+            <div><h4>Evidence and limits</h4><p>These are benchmark simulations. The counts cannot separate model behavior from changes in the simulated user or environment. I could not verify historical scoring settings or retrieve the 60 selected transcripts. Whether customers gave consent remains unknown.</p></div>
+            <div><h4>Next question</h4><p>On tasks 30–32, did the customer approve the specific items and orders before each update? The three tasks are variants of one scenario.</p></div>
+          </div>
+          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/b19304fcfb689a04ffb7e8da56a033768dc65cba/research/retail-reliability.md">Source on GitHub &#8599;</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/b19304fcfb689a04ffb7e8da56a033768dc65cba/research/retail_bounds.py">Audit code on GitHub &#8599;</a></div>
+        </article><article class="entry" id="day-2026-12-30">
           <small><time datetime="2026-12-30">30 Dec 2026</time> · 3 sections</small>
           <h3>What does it cost an agent to solve a task?</h3>
           <div class="finding">One Terminal-Bench submission scored 200 successes in 330 attempts. After the contributor estimated 73 missing costs, the price per success rose from $3.00 to $3.71. The score stayed at 60.61%.</div>
@@ -63,7 +73,7 @@
             Pricing the same usage at list rates gave $33.55. For a budget forecast, I would show both
             and say when the promotion ends. A missing usage record is a third case: the cost is unknown.</p>
             <a target="_blank" rel="noopener noreferrer" href="https://github.com/harbor-framework/terminal-bench/pull/2977#issuecomment-7566890777">Read the contributor's calculation &rarr;</a>
-          </details><div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/8905a36213a3a9b7ca96ea97a3c8f93f9369ad4f/research/terminal-bench-checks.md">Source on GitHub &#8599;</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/8905a36213a3a9b7ca96ea97a3c8f93f9369ad4f/research/terminal_cost_provenance.py">Audit code on GitHub &#8599;</a></div>
+          </details><div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/b19304fcfb689a04ffb7e8da56a033768dc65cba/research/terminal-bench-checks.md">Source on GitHub &#8599;</a><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/b19304fcfb689a04ffb7e8da56a033768dc65cba/research/terminal_cost_provenance.py">Audit code on GitHub &#8599;</a></div>
         </article><article class="entry" id="day-2026-12-29">
           <small><time datetime="2026-12-29">29 Dec 2026</time> · 2 sections</small>
           <h3>How much did the fallback matter?</h3>
@@ -73,7 +83,7 @@
             <div><h4>Evidence and limits</h4><p>A fixed backup chosen after seeing the results tied the adaptive rule. Only one starting model was compared.</p></div>
             <div><h4>Next question</h4><p>Choose the backup before testing. Compare the rules again only on fresh, cost-matched evidence.</p></div>
           </div>
-          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/8905a36213a3a9b7ca96ea97a3c8f93f9369ad4f/research/curriculum-evidence.md">Source on GitHub &#8599;</a></div>
+          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/b19304fcfb689a04ffb7e8da56a033768dc65cba/research/curriculum-evidence.md">Source on GitHub &#8599;</a></div>
         </article><article class="entry" id="day-2026-12-28">
           <small><time datetime="2026-12-28">28 Dec 2026</time> · 2 sections</small>
           <h3>Can starting scores guide training?</h3>
@@ -83,7 +93,7 @@
             <div><h4>Evidence and limits</h4><p>The original 20 studies and four supplementary checks leave the benefit unknown. In a separate four-game Gym-V check, the entire 0.30 point edge over fixed Sokoban came from the fallback on one game.</p></div>
             <div><h4>Next question</h4><p>Reopen C2 when the leader changes across checkpoints on the same menu, every choice has comparable costs including selection, and independent tests remain unseen. The benefit is still unknown.</p></div>
           </div>
-          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/8905a36213a3a9b7ca96ea97a3c8f93f9369ad4f/experiments/source-choice/results.md">Source on GitHub &#8599;</a></div>
+          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/b19304fcfb689a04ffb7e8da56a033768dc65cba/experiments/source-choice/results.md">Source on GitHub &#8599;</a></div>
         </article><article class="entry" id="day-2026-12-27">
           <small><time datetime="2026-12-27">27 Dec 2026</time> · 2 sections</small>
           <h3>When does a scoring change alter the winner?</h3>
@@ -93,7 +103,7 @@
             <div><h4>Evidence and limits</h4><p>Several banking changes shipped together, so a logging fix alone might explain the change. The web audit also found limits to using one review order for different goals.</p></div>
             <div><h4>Next question</h4><p>Look for repeat cases where a second check after ordinary review changes a paid acceptance decision. Staff effort alone does not establish demand.</p></div>
           </div>
-          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/8905a36213a3a9b7ca96ea97a3c8f93f9369ad4f/experiments/handoff-audit/banking.md">Source on GitHub &#8599;</a></div>
+          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/b19304fcfb689a04ffb7e8da56a033768dc65cba/experiments/handoff-audit/banking.md">Source on GitHub &#8599;</a></div>
         </article><article class="entry" id="day-2026-12-26">
           <small><time datetime="2026-12-26">26 Dec 2026</time> · 2 sections</small>
           <h3>What can a simple baseline tell us?</h3>
@@ -103,7 +113,7 @@
             <div><h4>Evidence and limits</h4><p>These checks establish that the calculations can be repeated. The same examples were available during development, so success on them cannot establish performance on new work.</p></div>
             <div><h4>Next question</h4><p>Compare simple methods under the same budget before trying adaptive selection. Keep fresh examples separate for confirmation.</p></div>
           </div>
-          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/8905a36213a3a9b7ca96ea97a3c8f93f9369ad4f/experiments/transfer-results.md">Source on GitHub &#8599;</a></div>
+          <div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research/blob/b19304fcfb689a04ffb7e8da56a033768dc65cba/experiments/transfer-results.md">Source on GitHub &#8599;</a></div>
         </article>
     </section><h2>Research questions</h2><details><summary><small>01</small>Reward correctness and verifiable rewards</summary><p>Can a verifier give full credit when an agent leaves the wrong state behind?</p><a href="rewards/">Read research plan →</a></details><details><summary><small>02</small>Training environment selection</summary><p>Which practice tasks make the best use of a fixed interaction budget?</p><a href="environments/">Read research plan →</a></details><details><summary><small>03</small>Cross-environment generalization and negative transfer</summary><p>Can an agent improve on its practice task while losing a skill elsewhere?</p><a href="transfer/">Read research plan →</a></details><details><summary><small>04</small>Benchmark and evaluation reliability</summary><p>Would a different set of tasks reverse the ranking of two agents?</p><a href="benchmarks/">Read research plan →</a></details><details><summary><small>05</small>Agent repair and self-improvement</summary><p>Does feedback correct a recurring error or just help an agent retry?</p><a href="repair/">Read research plan →</a></details><div class="links"><a target="_blank" rel="noopener noreferrer" href="https://github.com/Harshil-Gupta/frontier-ai-research">Research repository on GitHub <span aria-hidden="true">↗</span></a><a href="https://scholar.google.com/citations?user=YOvE9DkAAAAJ&amp;hl=en">Google Scholar <span aria-hidden="true">↗</span></a></div></article></main>
 <footer class="wrap">© Harshil Gupta <a href="#top">Back to top ↑</a></footer>
