@@ -1,6 +1,6 @@
 import {createAccount} from './account.js'
 import {sofiaButton,listeningFace} from './sofia.js'
-import {transcribing} from './transcript.js'
+import {transcribing,compareWhisper,speechDownload} from './transcript.js'
 import {playSpanish,cancelSpanish,lessonSpeech,voiceSettings,firstSpeaker} from './spanish.js'
 import {cafeSteps,cafeNext} from './conversation.js'
 import {listeningScenes,dictationWords,focusSet,mockDebrief,topicHistory} from './practice.js'
@@ -8,7 +8,7 @@ import {guidedScenes,guidedNext} from './scenes.js'
 import {comprehensionFor} from './comprehension.js'
 import {setupNavigation} from './navigation.js'
 import {phoneDevice,detectLocalSpanish,spanishSetup,useLocalSpanish,prepareSpanish,micBlock,micReason,checkMic,stopTest} from './mic.js'
-import {capturing,canRecord,clearClip,moveRecording,interruptCapture,toggleCapture} from './recording.js'
+import {capturing,waitingForMic,canRecord,clearClip,moveRecording,interruptCapture,toggleCapture} from './recording.js'
 import {stops,localReply,compareSpeech,suggest} from './journey.js'
 import {advanceClock,examPlan,nextReview,transfer} from './studio.js'
 import {lessons,accept} from './lessons.js'
@@ -20,26 +20,26 @@ import {course,evaluate,localFollow,day,streak,dueReviews,norm} from './course.j
 const $=q=>document.querySelector(q)
 const main=$('main')
 const student=!!document.querySelector('meta[name=habla-solo]')
-let speechNotice=''
+let speechNotice=compareWhisper?speechDownload:''
 let startSpeech
 function updateSpeechNotice(text){
  speechNotice=text
  const note=document.getElementById('speechNotice')
  if(note)note.textContent=text
 }
-if(student&&location.protocol!=='file:'&&'serviceWorker' in navigator&&window.WebAssembly&&window.OfflineAudioContext&&canRecord()){
+if(student&&!compareWhisper&&location.protocol!=='file:'&&'serviceWorker' in navigator&&window.WebAssembly&&window.OfflineAudioContext&&canRecord()){
  navigator.serviceWorker.addEventListener('message',event=>{
-   if(event.data==='base-q8-ready')updateSpeechNotice('Spanish transcription files are saved on this device.')
-   if(event.data==='base-q8-deferred')updateSpeechNotice('Speech files will load when you record. You can always type.')
+   if(event.data==='tinyasr-ready')updateSpeechNotice('Spanish transcription files are saved on this device.')
+   if(event.data==='tinyasr-deferred')updateSpeechNotice('Speech files will load when you record. You can always type.')
  })
  const prepareSpeech=async()=>{
    const link=navigator.connection
    if(!navigator.onLine||link?.saveData||['slow-2g','2g'].includes(link?.effectiveType))return
    try{
-     updateSpeechNotice('Preparing Spanish transcription in the background (up to 93 MB). You can start now.')
+     updateSpeechNotice('Preparing Spanish transcription in the background (up to 35 MB). You can start now.')
      await navigator.serviceWorker.register('./speech-cache.js')
      const registration=await navigator.serviceWorker.ready
-     registration.active?.postMessage('prepare-base-q8')
+     registration.active?.postMessage('prepare-tinyasr')
    }catch{updateSpeechNotice('Speech files will load when you record. You can always type.')}
  }
  startSpeech=()=>{
@@ -114,7 +114,8 @@ const session=id=>course.find(s=>s.id===id)
 let current=0,index=0,attempts=[],recognition,voice=false,live=false,page='Home',queue=[],points=0,token=0
 account?.bind({
  tierCard,
- idle:()=>page==='Account'||((!main.contains(document.activeElement)||document.activeElement.matches('h1'))&&
+ // Home focuses the due heading instead of the mission title when review comes first.
+ idle:()=>page==='Account'||((!main.contains(document.activeElement)||document.activeElement.matches('h1,.duePractice h2[tabindex]'))&&
    !$('#find')?.value&&((page==='Home'&&!!$('.hero'))||
    (page==='Progress'&&!!$('#backupFile')&&!$('#backupFile').files.length))),
  refresh(store){
@@ -132,7 +133,7 @@ function header(){
    return
  }
  const back=page==='Home'?'':btn('back',icon('arrow')+'Back','navBack')
- $('header').innerHTML='<div class="bar">'+btn('Home','<b>'+icon('logo')+'</b>habla','brand')+'<nav>'+back+sections.map(p=>btn(p,p,page===p?'active':'')).join('')+'</nav><div class="stats"><button class="soundToggle" data-do="toggleSound" aria-pressed="'+!muted()+'" aria-label="Answer feedback sounds" title="'+(muted()?'Enable':'Mute')+' answer feedback sounds">'+icon('sound')+'</button><span>'+icon('fire')+streak(db.days)+'<small> day streak</small></span><span>'+icon('star')+db.xp+' XP</span></div></div>'
+ $('header').innerHTML='<div class="bar">'+btn('Home','<b>'+icon('logo')+'</b>habla','brand')+'<nav>'+back+sections.map(p=>btn(p,p,page===p?'active':'')).join('')+'</nav><div class="stats"><button class="soundToggle" data-do="toggleSound" aria-pressed="'+!muted()+'" aria-label="Answer feedback sounds" title="'+(muted()?'Enable':'Mute')+' answer feedback sounds">'+icon('sound')+'</button><span>'+icon('fire')+'<span id="streakCount">'+streak(db.days)+'</span><small> day streak</small></span><span>'+icon('star')+db.xp+' XP</span></div></div>'
  $('nav').setAttribute('aria-label','Main')
  if(account){
    $('nav').insertAdjacentHTML('beforeend',btn('Account',account.active?'Profile':'Sign in',page==='Account'?'active':''))
@@ -148,13 +149,15 @@ let goalTimer
 function updateGoalDate(){
  clearTimeout(goalTimer)
  const goals=$('.practiceGoals')
- if(!goals)return
  const now=new Date()
- if(goals.dataset.date!==day(now)){
+ const count=$('#streakCount')
+ if(count)count.textContent=streak(db.days,now)
+ if(goals&&goals.dataset.date!==day(now)){
    const refreshed=document.createElement('div')
    refreshed.innerHTML=practiceGoals(page==='Progress')
    const focused=goals.contains(document.activeElement)
    goals.replaceWith(refreshed.firstElementChild)
+   if($('.hero'))updateHomeSuggestion()
    if(focused)$('.dailyGoal button')?.focus({preventScroll:true})
  }
  const midnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
@@ -188,15 +191,18 @@ function render(html,focusSelector,keepRecording=false){
    ($('.mission .hint')||talk.parentElement).insertAdjacentHTML('afterend','<div class="speechSetup">'+btn('recordClip','Record a clip','choiceMode')+'<small>Record up to 10 seconds. Stop to fill your answer automatically.</small></div><div id="playback"></div>')
  }
  const setup=$('.micPanel')||$('#playback')
- if($('.hero'))voiceSettings($('.hero'),(status,text)=>speak(text,.94,status))
+ if($('.hero')){
+   voiceSettings($('.hero'),(status,text)=>speak(text,.94,status))
+   updateHomeSuggestion()
+ }
  if(student&&talk)studentVoice(talk)
- else if(setup&&!student)spanishSetup(setup)
+ else if(setup&&!student&&!$('.recallPractice'))spanishSetup(setup)
  if(!entering&&!$('.panel') && page!=='Teacher'&&page!=='Account') mountSearch()
  const heading=main.querySelector('h1')
  if(heading){
    heading.tabIndex=-1
    document.title=heading.textContent+' · Habla'
-   if(!focusSelector)heading.focus({preventScroll:true})
+   if(!focusSelector)(main.querySelector('.duePractice h2[tabindex]')||heading).focus({preventScroll:true})
  }
  window.scrollTo(0,0)
  if(focusSelector)main.querySelector(focusSelector).focus()
@@ -218,7 +224,7 @@ function studentVoice(talk){
  if(record){
    if(available)talk.before(record)
    record.innerHTML=icon('mic')+' Record'
-   note.textContent=!available?'Recording is unavailable here. You can type your answer.':'Record up to 10 seconds. Stop to see the text. First use downloads about 93 MB.'
+   note.textContent=!available?'Recording is unavailable here. You can type your answer.':'Record up to 10 seconds. Stop to see the text. '+speechDownload
  }
  talk.hidden=true
  detectLocalSpanish().then(ready=>{
@@ -226,7 +232,7 @@ function studentVoice(talk){
    talk.hidden=false
    if(record){
      if(available)note.before(record)
-     note.textContent=!available?'Speak fills your answer on this device.':'Record fills your answer when you stop (10 seconds max). First use downloads about 93 MB. Speak uses device dictation.'
+     note.textContent=!available?'Speak fills your answer on this device.':'Record fills your answer when you stop (10 seconds max). '+speechDownload+' Speak uses device dictation.'
    }
    field.placeholder='Type in Spanish or tap '+$('#talk').textContent+'…'
  })
@@ -237,32 +243,45 @@ function micPanel(){
 }
 function checkpoint(id){return db.paused.find(p=>p.id===id)}
 function resumeLabel(p){return p.attempts.length===5?'Ready to finish':'Prompt '+(p.attempts.length+1)+' of 5'}
-function dailySuggestion(){
+function updateHomeSuggestion(){
+ const hero=$('.hero')
+ const focused=$('#suggestion')?.contains(document.activeElement)
+ $('#suggestion')?.remove()
  const due=dueReviews(db.review)
+ const pinned=db.paused.length||(!student&&db.assigned)
+ const reviewFirst=due.length>0&&!pinned
+ const start=hero.querySelector('[data-do^="start:"]')
+ start.className=reviewFirst?'choiceMode':'primary'
  if(due.length){
    const [id,i]=due[0].split('-')
    const attempt=db.history.find(h=>h.id===id)?.attempts[i]
    const reason=attempt&&!attempt.first?'Missed on the first try':attempt?.hint?'Practised with a hint':'Scheduled review'
    const [y,m,d]=db.review[due[0]].due.split('-').map(Number)
    const date=new Date(y,m-1,d).toLocaleDateString('en-GB',{day:'numeric',month:'short'})
-   return '<article id="suggestion"><div><small>Due '+date+' · '+session(id).title+'</small><h3>Words to revisit · '+due.length+'</h3>'+reason+'</div>'+btn('review','Start review','primary')+'</article>'
+   hero.insertAdjacentHTML(reviewFirst?'beforebegin':'afterend',
+     '<article id="suggestion" class="duePractice"><div><small>Due '+date+' · '+session(id).title+'</small>'+
+     '<h2'+(reviewFirst?' tabindex="-1"':'')+'>Words to revisit · '+due.length+'</h2>'+reason+'</div>'+
+     btn('review','Start review'+icon('arrow'),reviewFirst?'primary':'choiceMode')+'</article>')
+   if(focused)$('#suggestion button').focus({preventScroll:true})
+   return
  }
  const full=revisionLesson(db.lessons)
- if(!full||db.paused.length||(!student&&db.assigned))return ''
+ if(!full||pinned)return
  const lesson=lessons.find(l=>l.id===full.id)
  const mode=suggest([full])==='type'?'Independent writing':'Multiple choice'
- return '<article id="suggestion"><div><small>Suggested revision · '+full.score+' of 5 last time</small><h3>'+lesson.name+'</h3>'+mode+'</div>'+btn('lesson:'+full.id,'Practise again','choiceMode')+'</article>'
+ $('.practiceGoals').insertAdjacentHTML('afterend','<article id="suggestion"><div><small>Suggested revision · '+full.score+' of 5 last time</small><h3>'+lesson.name+'</h3>'+mode+'</div>'+btn('lesson:'+full.id,'Practise again','choiceMode')+'</article>')
+ if(focused)$('#suggestion button').focus({preventScroll:true})
 }
 function practiceGoals(records=false){
  const now=new Date()
  const {today,week,weekday,weekCount,bestWeek,bestStreak,badges}=practiceRecords(db,now)
  const done=db.history.some(h=>h.date===day(now))
  const mission=course[(today%course.length+course.length)%course.length]
- const names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+ const names=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
  const calendar=week.map((active,i)=>'<li'+(active?' class="practised"':'')+(i===weekday?' aria-current="date"':'')+'>'+
-   names[i]+'<span aria-hidden="true">'+(active?'✓':'·')+'</span><span class="goalStatus">'+(active?'Practised':'No activity')+'</span></li>').join('')
+   '<span class="goalStatus">'+names[i]+(i===weekday?', today, ':', ')+'</span><abbr aria-hidden="true">'+names[i].slice(0,3)+'</abbr><span aria-hidden="true">'+(active?'✓':'·')+'</span><span class="goalStatus">'+(active?'Practised':'No activity')+'</span></li>').join('')
  const weekly='<div><small class="label">Weekly goal</small><strong>'+(weekCount>=3?'Goal reached · '+weekCount+' days':weekCount+' of 3 practice days')+'</strong>'+
-   '<ol class="practiceWeek">'+calendar+'</ol><small>Finish a mission, full round or mock on three different days.</small></div>'
+   '<ol class="practiceWeek" aria-label="Practice this week">'+calendar+'</ol><small>Finish a mission, full round or mock on three different days.</small></div>'
  const daily='<div class="dailyGoal"><small class="label">Daily challenge</small><strong>'+(done?'Challenge complete':mission.title)+'</strong>'+
    (done?'<small>You finished a speaking mission today. Come back tomorrow for a new challenge.</small>':
    '<small>Try this scenario or finish any speaking mission today.</small>'+btn('challenge:'+mission.id,checkpoint(mission.id)?'Resume challenge':'Try challenge','choiceMode'))+'</div>'
@@ -298,11 +317,12 @@ function home(){
  page='Home'
  if(entering){
    render('<section class="accountPage welcome"><div>'+
-     title('Spanish speaking practice','Speak Spanish with Sofía.')+
-     '<p>Practise everyday conversations for Cambridge IGCSE Spanish 0530. Speak or type your reply, then try it again with feedback.</p>'+
-     '<div class="entryChoices">'+btn('Account:signup','Sign up','primary')+btn('Account','Log in','choiceMode')+btn('guest','Continue as guest')+'</div>'+
-     '<small>Guest progress stays on this device. Accounts are for adult testers.</small></div>'+
-     '<div class="welcomeScene"><img class="accountArt" src="./madrid.jpg" alt="">'+
+     title('Cambridge IGCSE Spanish 0530','Speak Spanish with Sofía.')+
+     '<p>Speak or type your first reply. Get feedback and try again. No account needed.</p>'+
+     '<div class="entryChoices">'+btn('guest','Continue as guest'+icon('arrow'),'primary')+
+     '<small>Guest progress stays in this browser.</small><small class="label">Adult testers only</small>'+
+     btn('Account:signup','Sign up','choiceMode')+btn('Account','Log in','choiceMode')+'</div></div>'+
+     '<div class="welcomeScene"><img class="accountArt" src="./madrid.png" alt="">'+
      '<div lang="es"><p>¿Qué te gustaría tomar?</p><p>Un café con leche, por favor.</p></div></div></section>')
    return
  }
@@ -314,11 +334,11 @@ function home(){
  const heading=esc(s.es).replace(/(\S+)$/,'<em>$1</em>')
  render('<section class="hero"><div><small class="label">'+label+'</small><h1 lang="es">'+heading+'</h1><p>'+s.description+'</p>'+
  '<div class="meta">'+icon('clock')+(paused?resumeLabel(paused):'5 min · 5 prompts')+' · '+practiceXP.mission+' XP</div>'+
- btn('start:'+id,(paused?'Resume mission':'Start mission')+icon('arrow'),'primary')+
+ btn('start:'+id,(paused?'Resume mission':'Start mission')+icon('arrow'))+
  '<small class="method">'+(paused?'Pick up at your last prompt.':'Speak or type in Spanish.')+'</small></div>'+
- '<figure><img src="./madrid.jpg" alt="">'+btn('sofia:'+id,'<span>'+icon('play')+' Practise with Sofía</span>','sofiaLauncher')+'</figure></section>'+
+ '<figure><img src="./madrid.png" alt="">'+btn('sofia:'+id,'<span>'+icon('play')+' Practise with Sofía</span>','sofiaLauncher')+'</figure></section>'+
  (student&&location.protocol!=='file:'?'<small id="speechNotice" role="status">'+esc(speechNotice)+'</small>':'')+
- tierCard(db.xp)+practiceGoals()+dailySuggestion()+
+ tierCard(db.xp)+practiceGoals()+
  focusCard()+
  '<h2>Quick practice</h2><div class="grid shortcuts">'+
  action('Practice','Role plays',course.length+' situations','mic')+
@@ -387,7 +407,7 @@ function accountPage(mode){
  render('<section class="accountPage'+(account.active?' signedIn':'')+'"><div>'+
    title('Habla · '+(account.active?'My account':signup?'Sign up':'Sign in'),heading)+
    '<div id="accountPanel"></div></div>'+
-   (account.active?'':'<img class="accountArt" src="./madrid.jpg" alt="">')+'</section>')
+   (account.active?'':'<img class="accountArt" src="./madrid.png" alt="">')+'</section>')
  account.mount($('#accountPanel'),progressStore,signup)
 }
 function progressPage(message=''){
@@ -424,15 +444,22 @@ function progressPage(message=''){
    status.textContent=''
    if(!candidate)return
    if(candidate.size>backupLimit){status.textContent='File too large. Choose a Habla backup up to 256 KB.';return}
-   try{
-     const text=await candidate.text()
+   let text
+   try{text=await candidate.text()}
+   catch{
      if(request!==selection||!file.isConnected)return
+     file.value=''
+     status.textContent='Could not read this file. Choose a copy saved on this device and try again.'
+     return
+   }
+   if(request!==selection||!file.isConnected)return
+   try{
      const summary=previewProgress(text)
      pending=text
      status.textContent=summary.xp+' XP · Completed missions '+summary.completed+' · In progress '+summary.paused+' · Scheduled reviews '+summary.reviews+'. Restoring replaces your current '+db.xp+' XP and activity history.'
      restore.hidden=false
    }catch{
-     if(request===selection)status.textContent='Invalid or unsupported Habla backup. Choose another file.'
+     status.textContent='Invalid or unsupported Habla backup. Choose another file.'
    }
  }
  restore.onclick=()=>{
@@ -485,7 +512,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptVo
 window.addEventListener('pagehide',interruptVoice)
 function pendingAnswer(){
  if(!capturing()&&!transcribing())return false
- if(capturing())$('#status').textContent='Stop recording first.'
+ if(capturing())$('#status').textContent=waitingForMic()?'Choose Cancel to continue without the microphone.':'Stop recording first.'
  else $('.transcript')?.scrollIntoView({block:'nearest'})
  return true
 }
@@ -548,10 +575,14 @@ function turn(draft='',previous=null){
  '<label id="task" for="reply"><b>Your task</b> · '+t.task+'</label><textarea id="reply" lang="es" aria-label="Spanish answer" aria-describedby="task" maxlength="250" placeholder="Type in Spanish or tap Speak…" rows="2"></textarea>'+
  '<div class="accents">'+[...'áéíóúüñ¿¡'].map(letter=>'<button type="button" data-letter="'+letter+'">'+letter+'</button>').join('')+'</div>'+
  '<div id="status" role="status"></div><div class="row">'+btn('talk',icon('mic')+' <span id="talk">Speak</span>')+btn('check','Check answer '+icon('arrow'),'primary')+'</div>'+
- '<details class="hint"><summary>Need a hint?</summary>'+t.tip+'<p lang="es">'+t.model+'</p></details>'+
+ '<details class="hint"><summary>Need a hint?</summary><p>'+esc(t.clue)+'</p>'+
+ '<button class="choiceMode" aria-expanded="false" aria-controls="hintExample">Show example</button>'+
+ '<div id="hintExample" hidden><p lang="es">'+esc(t.model)+'</p>'+btn('model',icon('sound')+' Hear example','choiceMode')+'</div>'+
+ '<button class="returnToReply">Back to answer</button></details>'+
  (ai?'<label><input type="checkbox" '+(live?'checked':'')+'> AI coach · send submitted text to OpenAI for this role play</label>':'<small>Habla checks phrases. Your voice is not graded.</small>')+'</section>',draft?'#reply':null,!!recording)
  if(recording)moveRecording(recording,$('#playback'),$('#status'))
  const field=$('#reply')
+ bindHint(field)
  field.value=draft
  field.coachState=previous
  if(previous?.fromSpeech){
@@ -565,6 +596,32 @@ function turn(draft='',previous=null){
  bindLetters(field)
  if(sofiaMode&&autoPlay)speak(t.prompt)
 }
+function bindHint(field){
+ const hint=$('.hint'),example=$('#hintExample'),toggle=hint.querySelector('[aria-controls]')
+ function showExample(show){
+   if(!show&&!example.hidden)stopPrompt()
+   example.hidden=!show
+   toggle.setAttribute('aria-expanded',String(show))
+   toggle.textContent=show?'Hide example':'Show example'
+   if(show)hint.scrollIntoView({block:'nearest'})
+ }
+ function resume(){
+   showExample(false)
+   hint.open=false
+   field.focus()
+ }
+ // Mark activation synchronously, even if a quick open and close coalesce into one toggle.
+ hint.querySelector('summary').onclick=()=>{
+   hint.dataset.used='yes'
+   if(hint.open)showExample(false)
+ }
+ hint.ontoggle=()=>{if(hint.open)hint.scrollIntoView({block:'nearest'})}
+ toggle.onclick=()=>showExample(example.hidden)
+ hint.querySelector('.returnToReply').onclick=resume
+ hint.onkeydown=e=>{
+   if(e.key==='Escape'){e.preventDefault();resume()}
+ }
+}
 function bindLetters(field){
  document.querySelectorAll('[data-letter]').forEach(key=>key.onclick=e=>{
    e.stopPropagation()
@@ -575,7 +632,6 @@ function bindLetters(field){
    field.focus()
  })
 }
-document.addEventListener('toggle',e=>{if(e.target.open && e.target.tagName==='DETAILS')e.target.dataset.used='yes'},true)
 async function check(){
  if(pendingAnswer())return
  const answer=$('#reply').value.slice(0,250).trim()
@@ -641,7 +697,18 @@ function finish(){
  db.history.unshift(done);db.history.length=Math.min(50,db.history.length)
  const earned=saveResult('mission',done.date)
  const firstToday=!db.history.slice(1).some(h=>h.date===done.date)
- render(title('Mission complete','¡Muy bien!')+earned+(firstToday?'<p class="dailyDone">Daily challenge complete</p>':'')+summary(done)+'<div class="row">'+btn('Home','Home')+btn('game','Practise these words →','primary')+'</div>')
+ if(done.id==='cafe')navigation.rememberView(()=>missionResult(done,tierCard(db.xp),false))
+ missionResult(done,earned,firstToday)
+}
+function missionResult(done,earned,firstToday){
+ page='Practice'
+ const cafe=done.id==='cafe'
+ const invite=cafe?'<section class="cafeInvite"><small class="label">Optional · Scripted café chat</small>'+
+   '<p>Change your drink and hear Sofía ask a different question.</p>'+
+   btn('counter','Try a different order'+icon('arrow'),'primary')+'</section>':''
+ render(title('Mission complete','¡Muy bien!')+earned+(firstToday?'<p class="dailyDone">Daily challenge complete</p>':'')+
+   invite+summary(done)+'<div class="row">'+btn('Home','Home')+
+   (cafe?btn('game','Word match'):btn('game','Practise these words →','primary'))+'</div>')
 }
 function summary(h){
  const s=session(h.id)
@@ -1021,13 +1088,13 @@ function routeBanner(){
  action('counter','Café chat','Choose a drink with Sofía','mic')+
  action('dialogue','Listen in context','Write what you hear or check meaning','sound')+'</div>'+
  '<section class="sceneList"><h3>Guided conversations</h3><div>'+guidedScenes.map(s=>btn('guided:'+s.id,esc(s.name)+icon('arrow'),'sceneLink')).join('')+'</div></section>'+
- '<div class="routeBanner"><div><small class="label">Madrid · Three stops</small><h2>A day in Madrid</h2><p>Catch the train, shop for a picnic and order at a café.</p><div class="railTrip">'+btn('map','Explore the route →','primary')+btn('sounds','Listen & repeat','choiceMode')+'</div></div><img loading="lazy" alt="Illustrated route through Madrid" src="./route.jpg"></div>'
+ '<div class="routeBanner"><div><small class="label">Madrid · Three stops</small><h2>A day in Madrid</h2><p>Catch the train, shop for a picnic and order at a café.</p><div class="railTrip">'+btn('map','Explore the route →','primary')+btn('sounds','Listen & repeat','choiceMode')+'</div></div><img loading="lazy" alt="Illustrated route through Madrid" src="./route.png"></div>'
 }
 function mapView(){
  page='Practice'
  const done=db.route||0
  render(title('Speaking studio · '+done+' / 3 completed','A day in Madrid')+
- '<div class="city"><img src="./route.jpg" alt="Train station, a fruit market and a corner café">'+stops.map((s,i)=>'<button class="pin p'+i+'" data-do="scene:'+i+'" aria-label="'+s.name+(i>done?' locked':'')+'" '+(i>done?'disabled':'')+'>'+(i<done?'✓':i+1)+'</button>').join('')+'</div><div class="grid">'+
+ '<div class="city"><img src="./route.png" alt="Train station, a fruit market and a corner café">'+stops.map((s,i)=>'<button class="pin p'+i+'" data-do="scene:'+i+'" aria-label="'+s.name+(i>done?' locked':'')+'" '+(i>done?'disabled':'')+'>'+(i<done?'✓':i+1)+'</button>').join('')+'</div><div class="grid">'+
  stops.map((s,i)=>'<div class="lessonGroup"><small>Stop '+(i+1)+(i<done?' · Completed':'')+'</small><h3>'+s.name+'</h3><p>'+s.goal+'</p>'+
  (i<=done?btn('scene:'+i,i<done?'Replay':'Start conversation','primary'):'<small>Complete stop '+i+' to unlock</small>')+
  (i<done?btn('dialogue:'+s.id,'Listen and write','choiceMode'):'')+'</div>').join('')+'</div>'+
@@ -1124,7 +1191,7 @@ function voicePhrases(){return stops.flatMap(s=>s.turns.map(t=>t[1]))}
 function soundLab(){
  render('<section class="panel">'+title('Pronunciation practice · '+(phraseIndex+1)+' of 9',voicePhrases()[phraseIndex])+
  '<div class="railTrip">'+btn('repeatPhrase:normal',icon('sound')+' Listen','choiceMode')+btn('repeatPhrase:slow','Slow replay','choiceMode')+'</div>'+
- micPanel()+'<h3>Listen to yourself</h3><small>Record up to 10 seconds. '+(student?'Stop to fill the text below. First use downloads about 93 MB. ':'Stop to fill the text below. ')+'The clip is discarded when you leave this exercise.</small>'+
+ micPanel()+'<h3>Listen to yourself</h3><small>Record up to 10 seconds. '+(student?'Stop to fill the text below. '+speechDownload+' ':'Stop to fill the text below. ')+'The clip is discarded when you leave this exercise.</small>'+
  btn('recordClip','Record a clip','primary')+'<div id="playback"></div><div id="status" role="status"></div>'+
  '<h3>Compare words</h3><small>'+(student?'Use your transcript or type what you said.':'Optional browser dictation may send audio to its speech service.')+' This checks word order only.</small>'+
  '<textarea maxlength="250" aria-label="Recognized words" placeholder="Dictate or type what you said…"></textarea>'+
@@ -1490,12 +1557,22 @@ function review(){
  if(!reviewId){home();return}
  const [id,i]=reviewId.split('-')
  const t=session(id).turns[i]
- render('<section class="panel">'+title('Recall · Try a different situation',transfer(t))+'<textarea maxlength="120" aria-label="Recall answer"></textarea><div id="status" role="status"></div>'+btn('recall','Check phrase','primary')+'</section>')
+ const available=canRecord()&&!micBlock()
+ const note=available?'Record up to 10 seconds. Replay or edit the words before checking. '+speechDownload:
+   'Recording is unavailable here. Type your answer to continue.'
+ render('<section class="panel recallPractice">'+title('Recall · Try a different situation',transfer(t))+
+   '<label for="recallAnswer">Recall answer</label>'+
+   '<textarea id="recallAnswer" lang="es" maxlength="120" rows="2" placeholder="Type in Spanish'+(available?' or tap Record':'')+'…" aria-describedby="recallHelp" data-confirm-replacement></textarea>'+
+   '<div id="status" role="status"></div><div class="row">'+
+   (available?btn('recordClip',icon('mic')+' Record','choiceMode'):'')+
+   btn('recall','Check phrase'+icon('arrow'),'primary')+'</div>'+
+   '<div id="playback"></div><small id="recallHelp">'+note+'</small></section>')
 }
 function recall(){
+ if(!reviewId||pendingAnswer())return
  const [id,i]=reviewId.split('-')
  const t=session(id).turns[i]
- const answer=$('textarea').value.trim()
+ const answer=$('#recallAnswer').value.trim()
  if(!answer){$('#status').textContent='Enter a Spanish phrase first.';return}
  const match=evaluate(t,answer).match
  const pending=nextReview(db.review[reviewId],match)
@@ -1503,6 +1580,7 @@ function recall(){
  if(pending)db.review[reviewId]=pending
  else delete db.review[reviewId]
  db.recallLog=[{key:reviewId,match,date:day()},...(db.recallLog||[])].slice(0,50)
+ reviewId=null
  save()
  render('<section class="panel">'+title(match?'Phrase recalled':'Compare and revisit tomorrow',t.word)+'<p>'+t.tip+'</p>'+btn('review','Continue','primary')+'</section>')
 }

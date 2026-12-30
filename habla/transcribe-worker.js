@@ -1,54 +1,72 @@
-// Runs only on the student site, on request. No audio leaves this worker.
-import {env,AutomaticSpeechRecognitionPipeline,WhisperForConditionalGeneration,WhisperProcessor,WhisperTokenizer,WhisperFeatureExtractor} from './speech-v2/transformers.min.js'
+// TinyASR file API (Apache-2.0), Silero VAD (MIT). Only fixed Spanish assets are fetched.
+const asset=name=>fetch('./speech-v3/'+name)
+let api,model,language,errorBuffer
 
-const base=new URL('./speech-v2/',self.location.href).href
-env.allowRemoteModels=false
-env.allowLocalModels=true
-env.localModelPath=base
-env.useBrowserCache=false // Use the origin's versioned HTTP cache.
-env.useWasmCache=false
-const wasm=env.backends.onnx.wasm
-wasm.numThreads=1
-wasm.wasmPaths={wasm:base+'ort.wasm',mjs:base+'ort.mjs'}
-
-async function loadModel(){
- const json=async name=>(await fetch(base+'base/'+name+'.json')).json()
- const files=new Map()
- let last=-1
- function progress({status,file,loaded,total}){
-   if(status!=='progress'||!file?.endsWith('.onnx')||!total)return
-   files.set(file,{loaded,total})
-   if(files.size!==2)return
-   const parts=[...files.values()]
-   const percent=Math.floor(parts.reduce((sum,f)=>sum+f.loaded,0)*100/parts.reduce((sum,f)=>sum+f.total,0))
-   if(percent>last){
-     self.postMessage({state:'loading',percent})
-     last=percent
-   }
- }
- const [model,vocabulary,settings,features]=await Promise.all([
-   WhisperForConditionalGeneration.from_pretrained('base',{
-     local_files_only:true,device:'wasm',dtype:'q8',progress_callback:progress,
-     // Extended graph optimization rejects this merged quantized decoder.
-     session_options:{graphOptimizationLevel:'basic'}
-   }),
-   json('tokenizer'),json('tokenizer_config'),json('preprocessor_config')
- ])
- const tokenizer=new WhisperTokenizer(vocabulary,settings)
- const processor=new WhisperProcessor({},{tokenizer,feature_extractor:new WhisperFeatureExtractor(features)})
- return new AutomaticSpeechRecognitionPipeline({task:'automatic-speech-recognition',model,processor,tokenizer})
+function allocate(bytes){
+ const ptr=api.tinyasr_alloc(bytes.byteLength)
+ if(!ptr)throw Error('Allocation failed')
+ new Uint8Array(api.memory.buffer,ptr,bytes.byteLength).set(bytes)
+ return ptr
 }
 
-let model
-self.onmessage=async({data:samples})=>{
+async function load(){
+ const response=await asset('tinyasr.wasm')
+ if(!response.ok)throw Error('Runtime unavailable')
+ const {instance}=await WebAssembly.instantiate(await response.arrayBuffer(),{env:{now:()=>performance.now()/1000}})
+ api=instance.exports
+ // Files retain their gzip bytes even on hosts that infer encoding from the extension.
+ async function unpack(name){
+   const res=await asset(name)
+   if(!res.ok)throw Error('Model unavailable')
+   const stream=res.body.pipeThrough(new DecompressionStream('gzip'))
+   const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
+   return [allocate(bytes),bytes.length]
+ }
+ postMessage({state:'loading',percent:3})
+ const vad=await unpack('vad.bin')
+ postMessage({state:'loading',percent:8})
+ const pack=await unpack('spanish.bin')
+ postMessage({state:'loading',percent:95})
+ errorBuffer=api.tinyasr_alloc(512)
+ language=allocate(new TextEncoder().encode('es\0'))
+ model=api.tinyasr_load(...pack,...vad,errorBuffer,512)
+ api.tinyasr_dealloc(...pack)
+ api.tinyasr_dealloc(...vad)
+ if(!model)throw Error('Cannot load Spanish model')
+}
+
+function transcribe(samples){
+ // Extra silence helps the speech detector retain isolated words.
+ const audio=new Float32Array(samples.length+16000)
+ audio.set(samples,8000)
+ const ptr=allocate(new Uint8Array(audio.buffer))
+ const file=api.tinyasr_file_new(model,language,4,errorBuffer,512)
  try{
-   model??=await loadModel()
-   self.postMessage({state:'ready'})
-   const {text}=await model(samples,{
-     language:'spanish',task:'transcribe',max_new_tokens:64,do_sample:false
-   })
-   self.postMessage({state:'done',text:text.trim()})
- }catch(error){
-   self.postMessage({state:'failed'})
+   if(!file)throw Error('Decoder unavailable')
+   api.tinyasr_file_push(file,ptr,audio.length)
+   api.tinyasr_file_finish(file)
+   const words=[]
+   for(let result;(result=api.tinyasr_file_next(file));){
+     const memory=new Uint8Array(api.memory.buffer)
+     const end=memory.indexOf(0,result)
+     if(end<result)throw Error('Invalid result')
+     const json=new TextDecoder().decode(memory.subarray(result,end))
+     for(const word of JSON.parse(json))words.push(word.text)
+   }
+   return words.join(' ').trim().slice(0,1000)
+ }finally{
+   if(file)api.tinyasr_file_free(file)
+   api.tinyasr_dealloc(ptr,audio.byteLength)
+ }
+}
+
+self.onmessage=async({data})=>{
+ try{
+   if(!(data instanceof Float32Array)||data.length>180000)throw Error('Invalid recording')
+   if(!model)await load()
+   postMessage({state:'ready'})
+   postMessage({state:'done',text:transcribe(data)})
+ }catch{
+   postMessage({state:'failed'})
  }
 }

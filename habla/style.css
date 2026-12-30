@@ -59,6 +59,9 @@ nav .active,.categories [aria-pressed=true]{color:var(--accent);box-shadow:inset
 .practiceGoals strong{display:block;font:1.5rem/1.2 var(--display);margin:6px 0 10px}
 .dailyGoal button{margin-top:12px}
 .dailyDone,.practiceWeek li.practised,.badges .earned b{color:#175844;font-weight:600}
+.cafeInvite{background:var(--wash);border-radius:var(--radius);padding:var(--s4);margin:var(--s3) 0}
+.cafeInvite p{margin:var(--s2) 0 var(--s3);max-width:55ch}
+.cafeInvite .primary{width:100%;max-width:22rem;justify-content:space-between}
 .practiceWeek,.badges ul{display:grid;list-style:none;padding:0;margin:12px 0}
 .practiceWeek{grid-template-columns:repeat(7,1fr);font-size:var(--caption);text-align:center;gap:3px;max-width:390px}
 .practiceWeek span[aria-hidden]{display:grid;place-items:center;width:29px;height:29px;border-radius:50%;margin:5px auto;background:var(--wash);font-size:1rem}
@@ -98,7 +101,18 @@ small,footer{display:block;color:var(--muted);font-size:var(--small)}
 .welcomeBar{justify-content:space-between}
 .welcomeBar .brand{display:flex;align-items:center}
 .entryChoices{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:24px 0 10px}
-.entryChoices button:last-child{grid-column:1/-1;border:1px solid var(--line)}
+.entryChoices .primary,.entryChoices small{grid-column:1/-1}
+.entryChoices .primary{justify-content:space-between}
+.entryChoices .label{margin-top:var(--s3)}
+.entryChoices .choiceMode{min-height:44px}
+.duePractice{padding:var(--s4);background:var(--wash);border:0;border-radius:var(--radius)}
+.duePractice h2{margin:var(--s1) 0;font-size:var(--subhead)}
+.duePractice .choiceMode{background:var(--paper)}
+.hero + .duePractice{margin-bottom:var(--s4)}
+.duePractice button,.hero .choiceMode{min-height:44px}
+@media(max-width:600px){
+ .duePractice button,.hero .choiceMode{width:100%;justify-content:space-between}
+}
 .welcomeScene{position:relative}
 .welcomeScene img{display:block}
 .welcomeScene>div{position:absolute;inset:auto 6% 6%;display:grid;gap:8px}
@@ -395,7 +409,20 @@ button{min-height:44px}
 .mission .row,.feedback .row{gap:10px;margin:12px 0;display:grid;grid-template-columns:2fr 3fr}
 .mission .row button,.feedback .row button{padding:13px 8px;gap:7px}
 .row [data-do="recordClip"]{margin:0}
+.recallPractice label{font-weight:600}
+#recallAnswer{display:block;margin-top:var(--s2)}
+.recallPractice .row{justify-content:flex-start;gap:var(--s2);margin:var(--s3) 0}
+.recallPractice .row button{min-height:48px;gap:6px;padding:10px}
+.recallPractice .primary{padding-inline:var(--s4)}
+@media(max-width:600px){.recallPractice .primary{flex:1}}
+.recallPractice #status{overflow-wrap:anywhere}
 .hint{margin:8px 0;color:var(--accent)}
+.hint p{margin:0 0 var(--s3);color:var(--ink)}
+.hint button{min-height:44px}
+.hint .returnToReply{color:var(--accent);padding-inline:0}
+#hintExample{margin-top:var(--s3);padding:var(--s3);border-left:3px solid var(--accent);background:var(--wash)}
+#hintExample p{font:1.35rem/1.35 var(--display)}
+#hintExample button{background:var(--paper);color:var(--accent)}
 summary{padding:10px 0}
 .mission>.speechSetup{margin:5px 0}
 .mission>.speechSetup button{margin:0}

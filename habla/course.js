@@ -8,6 +8,33 @@ export function migrate(db){
  db.review=Object.fromEntries(Object.entries(db.review||{}).map(([k,v])=>[k.replace(/^([0-4])-/,(_,i)=>legacy[i]+'-'),v]))
  return db
 }
+// Before submission, avoid giving away a concise reply in the grammar tip.
+// Keep the original tips for feedback, worksheets and recall.
+const missionClues={
+  'cafe-3':'The first option in the question means “for here”.',
+  'town-1':'Use the preposition a and the Spanish word for “foot”.',
+  'town-3':'Start with Necesito un. The word for “map” is masculine even though it ends in -a.',
+  'job-3':'Put the negative word before the verb for “I can”.',
+  'hotel-0':'The Spanish word for “yes” needs an accent on the i.',
+  'hotel-2':'Put the room type after the noun for “room”.',
+  'hotel-3':'Start with ¿Está incluido…? and add the meal with its article.',
+  'hotel-4':'Use una before the word for “key”. It starts with ll.',
+  'market-1':'Give the number first. You can also ask for a dozen using una and a noun.',
+  'market-3':'Give the number first, then repeat the plural unit from the question.',
+  'birthday-4':'Put the colour after the balloons. A colour ending in l takes -es in the plural.',
+  'ticket-1':'The Spanish word for Wednesday starts with mi and has an accent on the first e.',
+  'clothes-1':'The colour must agree with chaqueta. Use the feminine ending -a.',
+  'sports-0':'Use la before the name of this sport. The noun ends in -ción.',
+  'sports-3':'For a completed action yesterday, change entrenar from -ar to -é for “I”.',
+  'sports-4':'Use una for one towel. The noun starts with t and has a double l.',
+  'recycle-1':'Start with En el contenedor and put the colour last.',
+  'library-0':'Use una before the type of book. The Spanish noun looks like “novel” with an extra vowel.',
+  'library-2':'Give the number first. You can reuse the plural noun from the question.',
+  'library-4':'Start with En el. The word for “garden” has an accent on its last syllable.',
+  'school-3':'Start with Necesito un. The word for “notebook” begins with cua-.',
+  'airport-1':'Maleta is feminine. Change the colour ending from -o to -a.',
+  'airport-3':'Spanish usually uses a singular noun for clothes. It starts with r.'
+}
 export const course = [
   ['cafe','At the café','En la cafetería','Everyday activities','Order a snack, choose a drink and pay the bill in a Madrid café.',[
     ['¡Hola! ¿Qué quieres comer?','Order a sandwich.','Quiero un bocadillo, por favor.','bocadillo|sandwich|emparedado','Use “un” before a masculine singular noun.','a sandwich','un bocadillo'],
@@ -115,7 +142,10 @@ export const course = [
     ['¿Adónde la enviamos?','Ask for delivery to the hotel.','Al hotel, por favor.','hotel','A and el combine to form al.','to the hotel','al hotel']
   ]]
 ].map(([id,title,es,topic,description,rows])=>({id,title,es,topic,description,
-  turns: rows.map(([prompt,task,model,pattern,tip,en,word],i)=>({uid:id+'-'+i,prompt,task,model,pattern,tip,en,word}))}))
+  turns: rows.map(([prompt,task,model,pattern,tip,en,word],i)=>{
+    const uid=id+'-'+i
+    return {uid,prompt,task,model,pattern,tip,clue:missionClues[uid]??tip,en,word}
+  })}))
 
 export const norm = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim()
 // Match only the complete reviewed wording. Keep accents, ñ and internal punctuation.

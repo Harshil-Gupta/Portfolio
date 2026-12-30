@@ -21,6 +21,8 @@ export function setupNavigation(open,allowExit){
    goingBack=false
    set('Home',true)
  }
+ // Restore a completed activity without repeating its submission or saving UI in history.
+ function rememberView(view){active.returnView=view}
  function visit(button,action){
    const search=button?.closest('#hits')?document.querySelector('#find').value:''
    Object.assign(active,{
@@ -32,7 +34,8 @@ export function setupNavigation(open,allowExit){
    set(action,replace)
  }
  function restore(entry){
-   open(entry.action,true,entry.topic)
+   if(entry.returnView)entry.returnView()
+   else open(entry.action,true,entry.topic)
    if(entry.search){
      const field=document.querySelector('#find')
      if(field){
@@ -82,5 +85,5 @@ export function setupNavigation(open,allowExit){
    restore(next)
  })
  reset()
- return {visit,reset,back}
+ return {visit,reset,back,rememberView}
 }

@@ -1,13 +1,7 @@
 // Only public speech files within the guest deployment. Never cache user data.
 const scope=self.registration.scope
-const cacheName='habla-speech-v2-'+scope
-const paths=[
- 'transcribe-worker.js',
- ...['transformers.min.js','ort.mjs','ort.wasm','base/config.json',
- 'base/tokenizer.json','base/tokenizer_config.json','base/preprocessor_config.json',
- 'base/generation_config.json','base/onnx/encoder_model_quantized.onnx',
- 'base/onnx/decoder_model_merged_quantized.onnx'].map(path=>'speech-v2/'+path)
-]
+const cacheName='habla-speech-v3-'+scope
+const paths=['transcribe-worker.js','speech-v3/tinyasr.wasm','speech-v3/spanish.bin','speech-v3/vad.bin']
 const urls=new Set(paths.map(path=>new URL(path,scope).href))
 const pending=new Map()
 async function storeAsset(url){
@@ -28,10 +22,14 @@ async function prepare(){
  // One file at a time, without starting inference.
  for(const url of urls)await ensureAsset(url)
 }
-self.addEventListener('activate',event=>event.waitUntil(self.clients.claim()))
+self.addEventListener('install',event=>event.waitUntil(self.skipWaiting()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+ await self.clients.claim()
+ await caches.delete('habla-speech-v2-'+scope)
+})()))
 self.addEventListener('message',event=>{
- if(event.data!=='prepare-base-q8')return
- preparing??=prepare().then(()=>'base-q8-ready',()=>'base-q8-deferred').finally(()=>{preparing=null})
+ if(event.data!=='prepare-tinyasr')return
+ preparing??=prepare().then(()=>'tinyasr-ready',()=>'tinyasr-deferred').finally(()=>{preparing=null})
  event.waitUntil(preparing.then(result=>event.source?.postMessage(result)))
 })
 self.addEventListener('fetch',event=>{
