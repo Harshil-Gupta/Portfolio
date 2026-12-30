@@ -8,9 +8,123 @@
       "limits": "I checked seven public submissions and reproduced all five available token-based estimates to the cent. The other two had only totals I could compare. I could not verify provider bills.",
       "question": "Can two agents be compared at the same prices when a timeout leaves no usage record? I need trial-level usage before I can rank them.",
       "source": "research/terminal-bench-checks.md",
-      "count": 3,
       "record": "research/terminal_cost_provenance.py",
-      "exercise": true
+      "exercise": true,
+      "report": [
+        [
+          "How the cost changed",
+          [
+            "Measure",
+            "Initial",
+            "Revised"
+          ],
+          [
+            [
+              "Successful trials",
+              "200 / 330",
+              "200 / 330"
+            ],
+            [
+              "Success rate",
+              "60.61%",
+              "60.61%"
+            ],
+            [
+              "Inference cost",
+              "$600.34",
+              "$742.02"
+            ],
+            [
+              "Cost per success",
+              "$3.00",
+              "$3.71"
+            ]
+          ],
+          "The contributor estimated costs for 72 trials from token counts and one from gateway records. I divided each total by 200 successful trials, keeping the cost of failed attempts in the numerator. The estimate rose by $141.68, or 23.60%. The change came from accounting, with no new model run."
+        ],
+        [
+          "Seven submissions, different ways to measure cost",
+          [
+            "Submission",
+            "USD",
+            "Basis"
+          ],
+          [
+            [
+              "Inkling",
+              "1,011.52",
+              "API records for 325 trials. Five stopped before inference."
+            ],
+            [
+              "Hy4 Preview",
+              "658.09",
+              "329 trials priced. One timeout unresolved."
+            ],
+            [
+              "Qwen4 Max",
+              "1,286.52",
+              "Gateway usage included 672 calls absent from two summaries."
+            ],
+            [
+              "GLM 5.4",
+              "1,517.82",
+              "Token rates. Actual routing charges unknown."
+            ],
+            [
+              "Amazon Ergo",
+              "1,708.88",
+              "List prices applied to 77,606 responses."
+            ],
+            [
+              "Muse Ember",
+              "33.55",
+              "List prices during a free promotion."
+            ],
+            [
+              "Gemini Helium",
+              "742.02",
+              "257 original costs plus 73 estimates."
+            ]
+          ],
+          "Each submission listed 330 trial IDs. I could reproduce five totals by multiplying token counts by their stated rates and rounding once. For Inkling and Gemini I could only compare reported totals. These figures use different pricing rules, so I would not use them to rank agents."
+        ],
+        [
+          "Why matching trial counts can mislead",
+          [
+            "Synthetic test",
+            "Saved",
+            "Replay"
+          ],
+          [
+            [
+              "Same five trials",
+              "40%",
+              "40%"
+            ],
+            [
+              "Reordered trials",
+              "40%",
+              "40%"
+            ],
+            [
+              "A different failure",
+              "40%",
+              "40%"
+            ],
+            [
+              "Failure replaced by a pass",
+              "40%",
+              "60%"
+            ],
+            [
+              "One pass added",
+              "40%",
+              "50%"
+            ]
+          ],
+          "I tested the Terminal-Bench scoring function with invented inputs. The first read had two passes in five attempts. I changed what the next read returned when saving trial IDs. The real workflow copies trials before promotion, and I found no verified live mismatch. Save the score and IDs from the same records."
+        ]
+      ]
     },
     {
       "day": "2026-12-29",
@@ -19,7 +133,86 @@
       "limits": "A fixed backup chosen after seeing the results tied the adaptive rule. Only one starting model was compared.",
       "question": "Choose the backup before testing. Compare the rules again only on fresh, cost-matched evidence.",
       "source": "research/curriculum-evidence.md",
-      "count": 1
+      "report": [
+        [
+          "Four games, one decisive fallback",
+          [
+            "Target",
+            "Highest start",
+            "Uniform",
+            "Sokoban first"
+          ],
+          [
+            [
+              "FrozenLake",
+              "35.4",
+              "35.37",
+              "35.4"
+            ],
+            [
+              "Game2048",
+              "0.9",
+              "−0.27",
+              "0.9"
+            ],
+            [
+              "Minesweeper",
+              "5.1",
+              "5.10",
+              "5.1"
+            ],
+            [
+              "Sokoban",
+              "9.6",
+              "8.40",
+              "8.4"
+            ],
+            [
+              "Mean gain",
+              "12.75",
+              "12.15",
+              "12.45"
+            ]
+          ],
+          "I reanalysed Gym-V Table 4(b), excluding training on the target itself. Both rules chose Sokoban whenever allowed. For the Sokoban target, choosing Minesweeper beat a random fallback by 1.2 points. Dividing by four targets gives the entire 0.30-point gap. A fixed Minesweeper backup ties, but I chose it after seeing the results."
+        ],
+        [
+          "Which archive trials counted?",
+          [
+            "Trials per task",
+            "Folders",
+            "Files"
+          ],
+          [
+            [
+              "Five",
+              "70",
+              "31,150"
+            ],
+            [
+              "One",
+              "3",
+              "267"
+            ],
+            [
+              "Ten",
+              "1",
+              "890"
+            ],
+            [
+              "Five or six",
+              "1",
+              "496"
+            ],
+            [
+              "Total",
+              "75",
+              "32,803"
+            ]
+          ],
+          "I counted archived Terminal-Bench 2.0 results. Only the Grok CLI folder had unequal counts. Its job summaries reported 497 trials but I found 496 result files. Without the scored IDs I cannot infer whether this affected any published score."
+        ]
+      ]
     },
     {
       "day": "2026-12-28",
@@ -27,8 +220,51 @@
       "finding": "In CAST, choosing the game with the biggest training gain left the agent below its starting performance in 6 of 10 decisions. Choosing the strongest starting game always picked Sokoban.",
       "limits": "The original 20 studies and four supplementary checks leave the benefit unknown. In a separate four-game Gym-V check, the entire 0.30 point edge over fixed Sokoban came from the fallback on one game.",
       "question": "Reopen C2 when the leader changes across checkpoints on the same menu, every choice has comparable costs including selection, and independent tests remain unseen. The benefit is still unknown.",
-      "source": "research/curriculum-evidence.md",
-      "count": 29
+      "source": "experiments/source-choice/results.md",
+      "report": [
+        [
+          "Training gains versus transfer",
+          [
+            "Selection rule",
+            "Mean change",
+            "Below baseline"
+          ],
+          [
+            [
+              "Keep the model",
+              "0.00",
+              "0 / 10"
+            ],
+            [
+              "Uniform choice",
+              "+0.55",
+              "5 / 10"
+            ],
+            [
+              "Highest initial score",
+              "+2.83",
+              "3 / 10"
+            ],
+            [
+              "Lowest initial score",
+              "+0.36",
+              "5 / 10"
+            ],
+            [
+              "Largest training gain",
+              "−0.51",
+              "6 / 10"
+            ]
+          ],
+          "I compared five methods on two target environments using published CAST results. Changes are percentage points against the original model. The largest training gain beat random choice in six comparisons but lost on average. A rule can win more often and still lose by a larger margin."
+        ],
+        [
+          "What a stronger test needs",
+          [],
+          [],
+          "The highest starting score always selected Sokoban. To test whether the rule adapts, I need models that start strongest on different games, comparable training costs and unseen targets. The first 20 papers and four additional checks did not supply that full comparison."
+        ]
+      ]
     },
     {
       "day": "2026-12-27",
@@ -36,7 +272,41 @@
       "finding": "The retail audit kept the same winner across five complete submissions. A banking scoring revision changed the winner in a three-model group.",
       "limits": "Several banking changes shipped together, so a logging fix alone might explain the change. The web audit also found limits to using one review order for different goals.",
       "question": "Look for repeat cases where a second check after ordinary review changes a paid acceptance decision. Staff effort alone does not establish demand.",
-      "count": 18
+      "report": [
+        [
+          "Banking results after regrading",
+          [
+            "Submission",
+            "Before",
+            "After"
+          ],
+          [
+            [
+              "Claude Sonnet 4.5",
+              "22.42%",
+              "25.26%"
+            ],
+            [
+              "Gemini 3 Flash",
+              "20.62%",
+              "27.32%"
+            ],
+            [
+              "Gemini 3 Pro",
+              "15.72%",
+              "18.04%"
+            ]
+          ],
+          "I compared published single-trial scores on the same saved banking interactions. Sonnet led Flash by 1.80 percentage points before regrading. Flash led by 2.06 afterward. Sonnet still led on the four-trial measure. The models did not need to change for the ranking to change."
+        ],
+        [
+          "The retail control",
+          [],
+          [],
+          "I checked whether apparent handoffs had matching successful tool results. Removing credit under stricter assumptions broke a tie but left the leader unchanged among five complete retail submissions. A missing record alone does not prove a failed handoff."
+        ]
+      ],
+      "source": "experiments/handoff-audit/banking.md"
     },
     {
       "day": "2026-12-26",
@@ -44,7 +314,66 @@
       "finding": "The first sessions assembled 30 papers and checked small synthetic experiments. Repeating the earlier scripts reproduced the key counts and choices.",
       "limits": "These checks establish that the calculations can be repeated. The same examples were available during development, so success on them cannot establish performance on new work.",
       "question": "Compare simple methods under the same budget before trying adaptive selection. Keep fresh examples separate for confirmation.",
-      "count": 6
+      "report": [
+        [
+          "What the booking agent learned",
+          [
+            "Hidden success",
+            "Reward",
+            "100 seeds"
+          ],
+          [
+            [
+              "Impossible",
+              "Any booking",
+              "All retried"
+            ],
+            [
+              "Impossible",
+              "Exactly one",
+              "All retried"
+            ],
+            [
+              "50% chance",
+              "Any booking",
+              "All retried"
+            ],
+            [
+              "50% chance",
+              "Exactly one",
+              "All checked"
+            ]
+          ],
+          "I ran 300 one-step training episodes per seed in each of four conditions. The learner checked before retrying only when a successful reservation could be hidden by a timeout and duplicates affected the reward. This was a simulated decision, without a language model or a real calendar."
+        ],
+        [
+          "When is checking worth it?",
+          [
+            "Prior success",
+            "Retry utility",
+            "Check utility"
+          ],
+          [
+            [
+              "5%",
+              "0.95",
+              "0.90"
+            ],
+            [
+              "25%",
+              "0.75",
+              "0.90"
+            ],
+            [
+              "50%",
+              "0.50",
+              "0.90"
+            ]
+          ],
+          "In this example checking costs 0.10 and prevents a duplicate. Retrying costs nothing but fails if the first booking went through. The two choices tie at 10%. Below that threshold, retrying is better under these assumptions."
+        ]
+      ],
+      "source": "experiments/transfer-results.md"
     }
   ]
 }

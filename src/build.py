@@ -33,6 +33,8 @@ def page(file, title, description, body, legacy=None):
     title,description=seo.summaries.get(file,(title,description))
     schema=seo.structured_data(base,url,title,description,image)
     image_alt='Salesforce AIOps talk at KubeCon' if file=='aura/index.html' else 'Harshil Gupta, AI engineer and independent researcher'
+    if file == "research/index.html":
+        body = body.replace('<a href="https://github.com/', '<a target="_blank" rel="noopener noreferrer" href="https://github.com/')
     save(file, Template(source('layout')).substitute(title=escape(title),description=escape(description),
         url=url,image_alt=image_alt,kind='website' if home or file=='research/index.html' else 'article',
         image=image, schema=json.dumps(schema),
@@ -88,7 +90,7 @@ def project(n, item):
     else:
         if route=='research':
             detail = (dashboard()+'<h2>Research questions</h2>'+topic_index('')+
-                      '<div class="links">'+links([('Experiment register',c.research_repo+'/blob/main/experiments/README.md'),('Google Scholar',c.scholar)])+'</div>')
+                      '<div class="links">'+links([('Research repository on GitHub',c.research_repo),('Google Scholar',c.scholar)])+'</div>')
         else:
             detail = source(route)
         intro = ('<p>I study how to tell when an AI agent has actually improved. '
@@ -99,7 +101,7 @@ def project(n, item):
         page(path+'index.html',title+' | Harshil Gupta',question,f"""
         <article><a href="../#projects">← Selected work</a>
         <p class="kicker">{n:02} / {status}</p><h1>{title}</h1>
-        <p class="headline">{question}</p>{intro}<div class="links">{links(actions)}</div>
+        <p class="headline">{question}</p>{intro}<div class="links">{links([('Read the reports', '#dashboard')] if route=='research' else actions)}</div>
         {detail}</article>""")
     figure_id = ' id="incident-walkthrough"' if key=='aura' else ''
     return f"""<article class="project {key}">

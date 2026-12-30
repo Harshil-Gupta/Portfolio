@@ -55,9 +55,13 @@ assert 'files' not in journal
 assert re.fullmatch('[a-f0-9]{40}', journal['revision'])
 days = [entry['day'] for entry in journal['days']]
 assert days and days == sorted(set(days), reverse=True)
-allowed = {'research/terminal-bench-checks.md', 'research/curriculum-evidence.md',
+allowed = {'experiments/transfer-results.md','experiments/handoff-audit/banking.md','experiments/source-choice/results.md','research/terminal-bench-checks.md', 'research/curriculum-evidence.md',
            'research/terminal_cost_provenance.py'}
 for entry in journal['days']:
+    assert entry['report']
+    for title, headers, rows, note in entry['report']:
+        assert title and note and all(len(r)==len(headers) for r in rows)
+        assert bool(headers)==bool(rows)
     day = entry['day']
     assert 'day-'+day in pages['research/index.html'].ids
     assert rendered.count('aria-controls="day-'+day+'"') == 1
