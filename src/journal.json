@@ -1,5 +1,5 @@
 {
-  "revision": "610e81a3a9051347cb5dd2cb19e8c03cf5139b21",
+  "revision": "cf575508533e1817e11ef977ebe98167436caca6",
   "days": [
     {
       "day": "2026-12-31",
@@ -7,9 +7,21 @@
       "finding": "I initially focused on a tie. GPT-5.2 and Gemini 3 Flash each passed 59 retail tasks four times. Then I counted tasks they missed every time. GPT-5.2 missed four and Gemini missed ten. Across five submissions, 254 of 570 model–task pairs had both passes and failures. The published scores tell me how often results varied. They don’t tell me which tasks overlapped or why outcomes changed.",
       "limits": "These are benchmark simulations. The counts cannot separate model behavior from changes in the simulated user or environment. I could not verify historical scoring settings or retrieve the 60 selected transcripts. Whether customers gave consent remains unknown.",
       "question": "On tasks 30–32, did the customer approve the specific items and orders before each update? The three tasks are variants of one scenario.",
-      "source": "research/retrospective.md",
+      "source": "research/investigations.md",
       "record": "research/retail_bounds.py",
       "report": [
+        [
+          "How to read the investigation archive",
+          [],
+          [],
+          "I revisited earlier experiments, failed comparisons and work I decided to stop. Choose a date from 26 to 31 December to read the reflections, or search for a topic like “repair” or “booking”. I wrote these notes on 31 December after seeing the results. Open questions are marked separately."
+        ],
+        [
+          "How I’ll document every future investigation",
+          [],
+          [],
+          "Before I inspect the results, I’ll date the question, prediction or uncertainty, baseline and stopping rule. I’ll record what I tested, what challenged my view and what would reverse my decision. A source auditor will check the evidence before a separate challenger tests my reasoning. I’ll answer objections with evidence and keep unresolved findings pending. I’ll preserve earlier predictions and link corrections, including null results and decisions to stop."
+        ],
         [
           "How often did each submission succeed?",
           [
@@ -162,6 +174,18 @@
           [],
           [],
           "I first got $3.00 per success for one Terminal-Bench submission. The contributor estimated 73 missing costs and the figure rose to $3.71. Both calculations used the same 200 successes in 330 trials. I now want to see how many attempts have a recorded cost before comparing agents. The revised total is an estimate, and I haven’t verified an invoice."
+        ],
+        [
+          "31 Dec review · Does a communication target guarantee a check?",
+          [],
+          [],
+          "I followed the retail reference actions into the scoring configuration. A communication target can be present while the reviewed scoring path leaves it inactive. I’d inspect the actual conversation before judging customer approval."
+        ],
+        [
+          "31 Dec review · Did the assessment gate cause the improvement?",
+          [],
+          [],
+          "I revisited the AEGIS-D comparison. The full system changed several things together. I can’t credit the gate alone from that comparison. I’d examine the component tests and check recall alongside false positives."
         ]
       ]
     },
@@ -287,6 +311,66 @@
             ]
           ],
           "I tested the Terminal-Bench scoring function with invented inputs. The first read had two passes in five attempts. I changed what the next read returned when saving trial IDs. The real workflow copies trials before promotion, and I found no verified live mismatch. Save the score and IDs from the same records."
+        ],
+        [
+          "31 Dec review · Can I reconstruct a score from saved IDs?",
+          [],
+          [],
+          "I mocked a change between reads in a synthetic Terminal-Bench test. Different attempt identities could leave the score unchanged. I’d bind the score and IDs to the same snapshot. I haven’t established a live incident."
+        ],
+        [
+          "31 Dec review · Does an aggregate price cover every trial?",
+          [],
+          [],
+          "I checked selected contributor disclosures against their summaries. The lists identified trials without pricing each one. I now separate a reported total, an estimate and a verified bill."
+        ],
+        [
+          "31 Dec review · Why did the price reproduce when tokens differed?",
+          [],
+          [],
+          "My audit notes record that the token estimates reproduced from the stated rates. The Qwen contributor included gateway calls absent from saved summaries. I’d reconcile the counters before treating a discrepancy as a pricing error."
+        ],
+        [
+          "31 Dec review · Can a missing row count identify the affected trials?",
+          [],
+          [],
+          "I asked whether published file and price-row counts could identify individual omissions. Aggregate counts alone don’t give me that mapping. I’d need trial IDs to establish whether particular records were left out."
+        ],
+        [
+          "31 Dec review · Are matching counts enough for a regrade?",
+          [],
+          [],
+          "I built synthetic exports with the same counts but changed attempt identities. The count check missed invalid comparisons that exact matching caught. These examples test software behavior. They don’t measure how often it happens."
+        ],
+        [
+          "31 Dec review · Could I verify another independent regrade?",
+          [],
+          [],
+          "I searched for a grader change applied to the same saved attempts across comparable submissions. I couldn’t establish an eligible pair in the records checked. I kept the original example separate from any future replication."
+        ],
+        [
+          "Open question · Could the estimate change a budget decision?",
+          [],
+          [],
+          "I asked whether a spending limit might change my decision. I’d compare the raw subtotal, a simple estimate and the contributor’s revision at the same limit. I’m leaving the separate budget test pending independent verification."
+        ],
+        [
+          "Open question · Could I repeat the cost correction?",
+          [],
+          [],
+          "I want a separate cost correction that meets the same criteria. I’m keeping the history check open until the screening record can be verified independently."
+        ],
+        [
+          "Open question · Does run coverage settle trial coverage?",
+          [],
+          [],
+          "I’m keeping this question open. I’d need the exact archive version, the included runs and the mapping from price rows to trials to tell which omissions explain the gap."
+        ],
+        [
+          "Open question · What should readers be able to verify?",
+          [],
+          [],
+          "My editorial goal is to show a decision readers can reproduce and an assumption they can change. I’m leaving the job-market comparison out of the findings until its source record is publicly verifiable."
         ]
       ]
     },
@@ -375,6 +459,24 @@
             ]
           ],
           "I counted archived Terminal-Bench 2.0 results. Only the Grok CLI folder had unequal counts. Its job summaries reported 497 trials but I found 496 result files. Without the scored IDs I cannot infer whether this affected any published score."
+        ],
+        [
+          "31 Dec review · What does an error bar let me predict?",
+          [],
+          [],
+          "I constructed synthetic tasks with consistent retries but different outcomes across tasks. Assuming a fixed set of tasks gave a different standard error from treating the tasks as a sample. I now name the sampling assumption."
+        ],
+        [
+          "31 Dec review · Can a clean sample stand in for the whole archive?",
+          [],
+          [],
+          "I widened my Terminal-Bench check from a sample to the stored folders. I found uneven attempt counts in the wider archive. File counts alone couldn’t tell me which trials the leaderboard scored."
+        ],
+        [
+          "31 Dec review · Could the environment explain a slowdown?",
+          [],
+          [],
+          "I wanted to isolate the effect of a resource policy. The reported workloads differed, and I couldn’t run the container check locally. I’d need the same workload under both policies before assigning a cause."
         ]
       ]
     },
@@ -427,6 +529,36 @@
           [],
           [],
           "The highest starting score always selected Sokoban. To test whether the rule adapts, I need models that start strongest on different games, comparable training costs and unseen targets. The first 20 papers and four additional checks did not supply that full comparison."
+        ],
+        [
+          "31 Dec review · Was the curriculum hypothesis actually tested?",
+          [],
+          [],
+          "I looked for a fresh comparison across starting models with matched conditions and the full training menu. Neither my original screen nor the supplementary checks supplied one. I’d already seen the Xi results, so I kept that example exploratory."
+        ],
+        [
+          "31 Dec review · Could released code fill the gap?",
+          [],
+          [],
+          "I checked repository snapshots for the missing comparisons. Finding code that could run a study didn’t tell me which build produced a paper’s results. I’d want the recorded outcomes linked to the exact run."
+        ],
+        [
+          "31 Dec review · Does faster learning per step save time?",
+          [],
+          [],
+          "I revisited my RISED notes. They record longer steps for the combined method than for round-robin variance on the smaller model. I couldn’t recheck the original timing table here. I’d compare elapsed time to the same target score."
+        ],
+        [
+          "31 Dec review · Who paid for the second review?",
+          [],
+          [],
+          "I found a public account of tasks going back to authors after checks. I couldn’t establish repeated paid deliveries with comparable rework costs. I’d ask for the decision, time and payer together."
+        ],
+        [
+          "31 Dec review · Is an audit offer proof of demand?",
+          [],
+          [],
+          "I separated a public offer to audit data from evidence that someone paid to fix a recurring defect. I’d want completed transactions and the resulting changes before treating that offer as demand."
         ]
       ]
     },
@@ -468,6 +600,114 @@
           [],
           [],
           "I checked whether apparent handoffs had matching successful tool results. Removing credit under stricter assumptions broke a tie but left the leader unchanged among five complete retail submissions. A missing record alone does not prove a failed handoff."
+        ],
+        [
+          "31 Dec review · Does asking where graders agree help?",
+          [],
+          [],
+          "I tried choosing a clarification where the proposed graders agreed most. On my fictional goals that did worse on average than asking where they split. I’d start with the disagreement."
+        ],
+        [
+          "31 Dec review · Which kind of mistake did I trade away?",
+          [],
+          [],
+          "I compared minimizing expected errors with splitting proposals evenly under the main synthetic prior. I prevented some mistaken rejections but introduced mistaken approvals. I’d set the relative cost of each error before choosing a question."
+        ],
+        [
+          "31 Dec review · Would more questions to choose from help?",
+          [],
+          [],
+          "I widened the menu while keeping the answer budget fixed. The improvement depended on how I weighted candidate rules and errors. I’d compare menus at the same review cost."
+        ],
+        [
+          "31 Dec review · Can truthful answers still leave a blind spot?",
+          [],
+          [],
+          "I constructed owners who agree on every allowed question yet disagree when nonadjacent changes occur together. I’d check which distinctions the menu can express before optimizing question order."
+        ],
+        [
+          "31 Dec review · Should I add tests or clean training tasks?",
+          [],
+          [],
+          "I revisited published coding outcomes expecting extra tests to help consistently. In the study I reanalyzed, adding tests to cleaned tasks gave mixed results. I’d check task mix and test coverage before transferring that conclusion."
+        ],
+        [
+          "31 Dec review · Does a repair ranker earn its keep?",
+          [],
+          [],
+          "I compared ranked repairs with trying proposals in their original order on archived retrieval failures. Allowing another attempt nearly erased the lead. I’d report the attempt budget alongside any ranking gain."
+        ],
+        [
+          "31 Dec review · Would a human choose the same web agent?",
+          [],
+          [],
+          "I compared human and functional judgments on archived web runs. Some leaders changed, but those changes failed my robustness checks. I wouldn’t recommend switching agents on that evidence."
+        ],
+        [
+          "31 Dec review · Should reviewers start with disagreements?",
+          [],
+          [],
+          "I estimated how many disagreements a review queue would uncover against the first archived human ratings. Prioritizing judge conflicts helped find missed successes while leaving questionable passes. I’d reserve some reviews for cases where the judges agree."
+        ],
+        [
+          "31 Dec review · Can a single queue serve both goals?",
+          [],
+          [],
+          "Using archived human ratings to estimate discoveries, I compared fixed review orders with separate simple queues for disputed passes and missed successes. None of the orders I tested met both targets at the study budget. I’d ask which error costs more."
+        ],
+        [
+          "31 Dec review · Would mixing review queues fix the tradeoff?",
+          [],
+          [],
+          "I chose a blend after seeing the earlier results. The expected gains against archived human ratings were small and depended on which web benchmarks I included. I stopped tuning that blend on the same archive."
+        ],
+        [
+          "31 Dec review · What would a workbook test miss?",
+          [],
+          [],
+          "I used a hypothetical export that replaces formulas with today’s values. It looks right until an input changes. If reuse matters, I’d change an input and check the recalculation before accepting the export."
+        ],
+        [
+          "31 Dec review · Can another checkpoint pick a training source?",
+          [],
+          [],
+          "I checked whether a proxy could beat random selection in the published comparison. Even a better choice among training options could lose to leaving the model alone. I added the unchanged model as a baseline after seeing those losses."
+        ],
+        [
+          "31 Dec review · Does a source recommendation travel across model sizes?",
+          [],
+          [],
+          "I checked how BabyAI training transferred to WebShop in the Xi table. The direction reversed across model sizes. I’d test a recommendation on another starting model before reusing it."
+        ],
+        [
+          "31 Dec review · Is a generic evaluation tool distinctive?",
+          [],
+          [],
+          "I mapped alternatives for building environments and checking rewards. I couldn’t settle supplier continuity or contracting terms from that review. I’d verify availability before treating a listed tool as a substitute."
+        ],
+        [
+          "31 Dec review · Which problem deserves a customer interview?",
+          [],
+          [],
+          "I compared task quality, repair and training selection. My notes put inspection of purchased tasks first for discovery. I still needed evidence that a buyer would pay for our particular check."
+        ],
+        [
+          "31 Dec review · How much should I trust a ranked shortlist?",
+          [],
+          [],
+          "I changed the weights behind my opportunity scores. That exercise exposed how much the ranking depends on priorities I chose. I’d use the scorecard to choose what to investigate, never as evidence of a sale."
+        ],
+        [
+          "31 Dec review · Would another archive count as independent evidence?",
+          [],
+          [],
+          "I wrote an admission rule after seeing the web and banking examples. Reusing them can check my arithmetic. For a fresh test I’d freeze the decision and selection rule before reading new labels."
+        ],
+        [
+          "31 Dec review · Should I simulate zonal failover?",
+          [],
+          [],
+          "I drafted a test for a lost launch acknowledgement. I held it back because I first need to rule out simpler provisioning options. I haven’t run this experiment."
         ]
       ],
       "source": "experiments/handoff-audit/banking.md"
@@ -535,6 +775,60 @@
             ]
           ],
           "In this example checking costs 0.10 and prevents a duplicate. Retrying costs nothing but fails if the first booking went through. The two choices tie at 10%. Below that threshold, retrying is better under these assumptions."
+        ],
+        [
+          "31 Dec review · Can I recover a rule from good predictions?",
+          [],
+          [],
+          "I started by checking individual decisions. In my toy rules, random probes often got new decisions right while missing the whole rule. I now test whether I can reconstruct the policy as well as predict the next answer."
+        ],
+        [
+          "31 Dec review · Can the grader spot collateral damage?",
+          [],
+          [],
+          "I checked whether the requested booking existed. My synthetic grader could pass that check even after a bystander’s booking disappeared. I’d add a separate check for records the agent had no reason to touch."
+        ],
+        [
+          "31 Dec review · Do I need replay to find the fault?",
+          [],
+          [],
+          "I expected replay to earn its extra work. In the injected single-defect case, acting on the first visible error matched paired single-stage replay on repairs. I’d revisit replay where the failure signal is less revealing."
+        ],
+        [
+          "31 Dec review · Was the simulator or the reward wrong?",
+          [],
+          [],
+          "I tried changing each separately in my booking experiment. The learner chose inspection only when prior writes were possible and duplicates cost it success. I’d test the reward and simulator together before blaming the policy."
+        ],
+        [
+          "31 Dec review · Did the blind grader pilot prove generality?",
+          [],
+          [],
+          "I compared a generated grader with a separately coded reference. They agreed across the short synthetic histories I checked. Those histories all came from the same tightly specified task. I’d want a separately authored workflow next."
+        ],
+        [
+          "31 Dec review · Can an empty booking list settle a timeout?",
+          [],
+          [],
+          "I compared a simulated booking service with SQLite. The same timeout and empty listing hid different durable outcomes. I’d preserve the underlying write history whenever I test a retry."
+        ],
+        [
+          "31 Dec review · Would waiting solve the problem?",
+          [],
+          [],
+          "A delayed lookup looked strong on the original synthetic settings. I then made a committed booking stay invisible beyond that check. The policy retried. I’d test the visibility delay against the decision deadline."
+        ],
+        [
+          "31 Dec review · Could I predict the cost from a rate card?",
+          [],
+          [],
+          "I used posted compute rates to sketch a budget. The estimate depended on assumptions about utilization and overhead. I’d measure elapsed time and idle resources before quoting a run cost."
+        ],
+        [
+          "31 Dec review · What would justify a prototype?",
+          [],
+          [],
+          "I revisited the independent business review. Its suggested engineering trial used a fake stateful tool to test duplicate or lost writes after resuming. I kept that proposal separate from evidence of demand."
         ]
       ],
       "source": "experiments/transfer-results.md"
